@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e12">
+  <meta name="description" content="Lumen 是一款在 Apple Silicon Mac 本机运行的课堂助手。听懂每一节课。">
+  <title>Lumen — 听懂每一节课</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0e12;
+      --surface: #12171e;
+      --surface-2: #171d25;
+      --text: #f0f2f5;
+      --copy: #8a94a6;
+      --quiet: #657181;
+      --slate: #5f7896;
+      --slate-light: #9aadc2;
+      --line: rgba(208,220,233,.12);
+      font-family: -apple-system, "SF Pro Display", "PingFang SC", sans-serif;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); }
+    body { margin:0; background:var(--bg); color:var(--text); font-size:18px; line-height:1.55; -webkit-font-smoothing:antialiased; }
+    a { color:inherit; text-decoration:none; }
+    button, input { font:inherit; }
+    .site-nav { position:absolute; z-index:10; inset:0 0 auto; height:74px; display:flex; align-items:center; justify-content:space-between; width:min(1160px,calc(100% - 56px)); margin:auto; }
+    .brand { font-size:17px; font-weight:650; letter-spacing:-.035em; }
+    .nav-links { display:flex; align-items:center; gap:27px; color:#a4adba; font-size:12px; }
+    .nav-links a { transition:color .18s ease; }
+    .nav-links a:hover { color:var(--text); }
+    .nav-links a span { padding-left:4px; color:#738194; }
+    .page-section { min-height:100svh; padding:160px 28px; display:flex; align-items:center; justify-content:center; text-align:center; position:relative; overflow:hidden; }
+    .content { width:min(1120px,100%); margin:0 auto; }
+    .eyebrow { margin:0 0 18px; color:var(--slate-light); font-size:11px; font-weight:620; letter-spacing:.17em; text-transform:uppercase; }
+    h1, h2 { margin:0; color:var(--text); font-weight:650; line-height:.99; letter-spacing:-.055em; }
+    h1 { font-size:clamp(80px,12vw,160px); font-weight:700; letter-spacing:-.04em; }
+    h2 { font-size:clamp(48px,7vw,96px); }
+    .hero { padding-top:180px; padding-bottom:160px; background:radial-gradient(ellipse at 50% 37%,rgba(95,120,150,.14),transparent 57%); }
+    .hero .content { display:flex; flex-direction:column; align-items:center; }
+    .hero-cn { margin:13px 0 0; color:#d9dfe7; font-size:clamp(22px,3vw,32px); letter-spacing:-.04em; }
+    .hero-en { margin:2px 0 0; color:var(--copy); font-size:17px; }
+    .hero-copy { max-width:580px; margin:14px auto 0; color:var(--copy); font-size:17px; }
+    .primary-link { display:inline-flex; align-items:center; justify-content:center; min-height:49px; margin-top:26px; padding:0 24px; border-radius:999px; color:#f7f8fa; background:#50657e; border:1px solid rgba(190,207,224,.12); font-size:13px; font-weight:580; transition:background .2s ease,transform .2s ease; }
+    .primary-link:hover { background:#607894; transform:translateY(-1px); }
+    .text-link { display:inline-block; margin-top:17px; color:#abb5c1; font-size:13px; }
+    .text-link span { color:#8293a6; padding-left:4px; }
+    .hero-window-wrap { width:min(80vw,1100px); margin:43px auto 0; perspective:1400px; }
+    .demo-window { overflow:hidden; width:100%; border:1px solid rgba(194,210,226,.17); border-radius:16px; text-align:left; background:linear-gradient(155deg,#171e26,#10151b 72%); box-shadow:0 36px 100px rgba(0,0,0,.46),0 0 85px rgba(95,120,150,.11); }
+    .hero-window { transform:scale(1); }
+    .window-bar { height:48px; display:flex; align-items:center; gap:8px; padding:0 17px; border-bottom:1px solid rgba(216,226,237,.08); background:rgba(255,255,255,.018); }
+    .window-dot { width:9px; height:9px; border-radius:50%; background:#56606a; }
+    .window-dot.red { background:#a46562; }.window-dot.amber { background:#a18b5e; }.window-dot.green { background:#668772; }
+    .window-title { margin:auto; padding-right:50px; color:#929eaa; font-size:11px; letter-spacing:.01em; }
+    .window-state { display:flex; align-items:center; gap:7px; color:#91a09f; font-size:10px; white-space:nowrap; }
+    .window-state i { width:5px; height:5px; border-radius:50%; background:#8ba391; }
+    .demo-content { padding:23px 25px 19px; }
+    .demo-context { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; color:#758291; font-size:10px; letter-spacing:.06em; }
+    .caption-list { display:grid; gap:9px; }
+    .caption-pair { padding:10px 13px 9px; border-left:2px solid rgba(142,165,191,.5); border-radius:0 7px 7px 0; background:rgba(95,120,150,.07); }
+    .caption-en { color:#e1e6ed; font-size:13px; line-height:1.45; }
+    .caption-zh { margin-top:4px; color:#97a4b2; font-size:11px; line-height:1.45; }
+    .demo-foot { display:flex; align-items:center; justify-content:space-between; margin-top:14px; padding-top:11px; border-top:1px solid rgba(216,226,237,.07); color:#6e7b89; font-size:10px; }
+    .demo-label { color:#9baaba; font-size:10px; }
+    .intro { background:linear-gradient(180deg,rgba(18,24,31,.7),rgba(11,14,18,.15)); }
+    .intro .content { max-width:900px; }
+    .intro-lines { display:grid; gap:20px; max-width:720px; margin:38px auto 0; color:var(--copy); font-size:18px; }
+    .intro-lines p { margin:0; }
+    .feature-section { background:linear-gradient(180deg,rgba(15,20,26,.65),rgba(11,14,18,.24)); }
+    .feature-section:nth-of-type(even) { background:linear-gradient(180deg,rgba(22,29,37,.52),rgba(11,14,18,.2)); }
+    .feature-section .content { display:flex; flex-direction:column; align-items:center; }
+    .section-copy { max-width:720px; margin:19px auto 0; color:var(--copy); font-size:18px; }
+    .feature-window { width:min(82vw,1040px); margin:53px auto 0; }
+    .caption-stage { min-height:310px; display:grid; align-content:start; gap:10px; }
+    .caption-stage .caption-pair { padding:16px 19px 14px; }
+    .caption-stage .caption-en { font-size:clamp(15px,1.7vw,19px); }
+    .caption-stage .caption-zh { font-size:15px; margin-top:7px; }
+    .translation-stage { display:grid; align-content:center; min-height:295px; padding:45px; }
+    .translation-stage .caption-pair { padding:23px 25px 21px; }
+    .translation-stage .caption-en { font-size:clamp(18px,2vw,25px); }
+    .translation-stage .caption-zh { margin-top:12px; font-size:clamp(16px,1.7vw,20px); }
+    .report-ui { min-height:330px; padding:27px 32px; }
+    .report-top { display:flex; align-items:center; justify-content:space-between; padding-bottom:15px; border-bottom:1px solid rgba(216,226,237,.08); color:#8c9aa8; font-size:11px; }
+    .report-title { color:#e5eaf0; font-size:18px; }
+    .report-list { display:grid; gap:13px; margin:22px 0 0; padding:0; list-style:none; }
+    .report-row { display:flex; align-items:center; gap:13px; min-height:47px; padding:9px 13px; border-radius:7px; background:rgba(95,120,150,.065); color:#b7c1cc; font-size:14px; }
+    .report-row img { width:17px; height:17px; opacity:.86; }
+    .privacy-section { background:radial-gradient(ellipse at 50% 52%,rgba(95,120,150,.1),transparent 62%); }
+    .privacy-section .section-copy { max-width:700px; }
+    .privacy-visual { display:grid; grid-template-columns:minmax(0,1fr) 54px 94px; align-items:center; gap:17px; width:min(80vw,950px); margin:49px auto 0; padding:24px; border:1px solid rgba(198,213,227,.1); border-radius:15px; background:linear-gradient(145deg,rgba(255,255,255,.025),rgba(255,255,255,.006)); }
+    .local-machine { padding:17px; border:1px solid rgba(142,165,191,.25); border-radius:10px; background:rgba(8,12,16,.4); }
+    .machine-title { display:flex; align-items:center; gap:9px; margin-bottom:13px; color:#d0d8e0; font-size:12px; }
+    .machine-title img { width:16px; height:16px; }
+    .machine-steps { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .machine-step { min-height:63px; display:grid; place-items:center; align-content:center; gap:6px; border:1px solid rgba(194,209,223,.09); border-radius:7px; color:#a5b1be; background:rgba(95,120,150,.07); font-size:11px; }
+    .machine-step img { width:16px; height:16px; }
+    .privacy-link { height:1px; background:linear-gradient(90deg,rgba(142,165,191,.45),rgba(142,165,191,.08)); position:relative; }
+    .privacy-link::after { content:""; position:absolute; right:0; top:-3px; width:6px; height:6px; border-top:1px solid #8295a9; border-right:1px solid #8295a9; transform:rotate(45deg); }
+    .cloud-stop { display:grid; justify-items:center; gap:7px; color:#8996a3; font-size:10px; }
+    .cloud-icon { position:relative; width:44px; height:40px; display:grid; place-items:center; color:#7b8997; }
+    .cloud-icon svg { width:35px; height:35px; }
+    .cloud-icon::after { content:""; position:absolute; width:46px; height:1px; background:#bd8582; transform:rotate(-42deg); box-shadow:0 0 0 2px #131a21; }
+    .device-section { background:linear-gradient(180deg,rgba(17,23,30,.42),rgba(11,14,18,.08)); }
+    .laptop { position:relative; width:min(78vw,900px); margin:48px auto 0; padding:12px 12px 17px; border:1px solid #55616d; border-radius:16px 16px 8px 8px; background:linear-gradient(145deg,#26303a,#12171d 58%); box-shadow:0 32px 75px rgba(0,0,0,.42),0 0 50px rgba(95,120,150,.07); }
+    .laptop::after { content:""; position:absolute; z-index:2; left:-5%; right:-5%; bottom:-10px; height:10px; border:1px solid #65717b; border-radius:1px 1px 9px 9px; background:linear-gradient(180deg,#707b84,#303a43 75%,#222b33); }
+    .laptop-camera { position:absolute; top:4px; left:50%; width:4px; height:4px; border-radius:50%; background:#687581; }
+    .laptop-screen { min-height:330px; padding:22px; border-radius:7px; background:radial-gradient(ellipse at 70% 0%,rgba(95,120,150,.12),transparent 60%),#0d1116; }
+    .laptop-top { display:flex; justify-content:space-between; align-items:center; padding-bottom:13px; border-bottom:1px solid rgba(210,222,233,.08); color:#82909e; font-size:11px; }
+    .laptop-captions { width:min(75%,680px); margin:19px auto 0; display:grid; gap:10px; }
+    .laptop-caption { padding:12px 15px; border-left:2px solid rgba(142,165,191,.5); background:rgba(95,120,150,.07); border-radius:0 6px 6px 0; text-align:left; }
+    .laptop-caption strong { display:block; color:#d7dfe7; font-size:14px; font-weight:500; line-height:1.45; }
+    .laptop-caption span { display:block; margin-top:5px; color:#92a0ad; font-size:12px; }
+    .principle { background:radial-gradient(ellipse at 50% 50%,rgba(95,120,150,.11),transparent 62%); }
+    .principle h2 { max-width:1100px; margin:auto; line-height:1.08; letter-spacing:-.045em; font-weight:580; }
+    .join-section { background:linear-gradient(180deg,rgba(17,23,30,.3),rgba(11,14,18,0)); }
+    .join-section .content { max-width:760px; }
+    .join-section .section-copy { max-width:610px; }
+    .form { display:flex; align-items:center; gap:18px; width:min(100%,510px); margin:38px auto 0; padding:7px 9px 7px 17px; border:1px solid rgba(205,218,230,.17); border-radius:999px; background:#11161c; }
+    .form input { flex:1; min-width:0; height:45px; padding:0 5px; border:0; outline:0; background:transparent; color:var(--text); font-size:14px; }
+    .form input::placeholder { color:#758190; }
+    .form input:focus-visible { outline:1px solid rgba(142,165,191,.55); outline-offset:3px; border-radius:4px; }
+    .form-submit { flex:none; padding:9px 8px; border:0; background:none; color:#c5ced8; cursor:pointer; font-size:12px; white-space:nowrap; }
+    .form-submit span { color:#8293a6; padding-left:4px; }
+    .form-status { min-height:26px; margin-top:14px; color:#a6b8a9; font-size:12px; }
+    .site-footer { display:flex; align-items:center; justify-content:space-between; min-height:78px; width:min(1120px,calc(100% - 56px)); margin:auto; color:#778391; font-size:11px; }
+    .site-footer a { color:#aab6c1; text-decoration:underline; text-decoration-color:rgba(170,182,193,.35); text-underline-offset:3px; }
+    html.motion-ready [data-enter] { opacity:0; transform:translateY(20px); transition:opacity .65s ease,transform .65s cubic-bezier(.22,.7,.2,1); }
+    html.motion-ready [data-enter].is-visible { opacity:1; transform:translateY(0); }
+    html.motion-ready .hero-window { transform:scale(.9); transition:transform .9s cubic-bezier(.2,.7,.2,1); }
+    html.motion-ready .hero-window.is-visible { transform:scale(1); }
+    html.motion-ready .caption-stage .caption-pair { opacity:0; transform:translateY(12px); transition:opacity .55s ease,transform .55s ease; }
+    html.motion-ready .caption-stage .caption-pair.is-visible { opacity:1; transform:translateY(0); }
+    html.motion-ready .caption-stage .caption-zh { opacity:0; transition:opacity .45s ease .16s; }
+    html.motion-ready .caption-stage .caption-pair.is-visible .caption-zh { opacity:1; }
+    @media (max-width: 760px) {
+      .site-nav { width:calc(100% - 36px); height:64px; }
+      .nav-links { gap:13px; font-size:10px; }
+      .nav-links a span { display:none; }
+      .page-section { padding:160px 20px; }
+      .hero { padding-top:160px; }
+      .hero-window-wrap { width:min(92vw,600px); margin-top:34px; }
+      .window-bar { height:42px; padding:0 12px; }
+      .window-title { font-size:10px; padding-right:28px; }
+      .demo-content { padding:16px 14px 14px; }
+      .demo-context { font-size:8px; }
+      .caption-list { gap:7px; }
+      .caption-pair { padding:8px 10px 7px; }
+      .caption-en { font-size:11px; }
+      .caption-zh { font-size:10px; }
+      .hero-copy, .section-copy { font-size:17px; }
+      .feature-window { width:min(92vw,660px); margin-top:38px; }
+      .caption-stage { min-height:0; gap:8px; }
+      .caption-stage .caption-pair { padding:12px 13px 10px; }
+      .caption-stage .caption-en { font-size:14px; }
+      .caption-stage .caption-zh { font-size:12px; }
+      .translation-stage { min-height:250px; padding:24px; }
+      .report-ui { min-height:290px; padding:20px; }
+      .report-row { font-size:12px; }
+      .privacy-visual { grid-template-columns:minmax(0,1fr) 38px 58px; gap:8px; width:100%; margin-top:34px; padding:13px; }
+      .local-machine { padding:11px; }
+      .machine-steps { gap:4px; }
+      .machine-step { min-height:53px; font-size:9px; }
+      .machine-title { font-size:10px; }
+      .cloud-icon { transform:scale(.85); }
+      .laptop { width:94%; padding:8px 8px 13px; }
+      .laptop-screen { min-height:235px; padding:13px; }
+      .laptop-top { font-size:9px; }
+      .laptop-captions { width:92%; margin-top:13px; }
+      .laptop-caption { padding:9px 10px; }
+      .laptop-caption strong { font-size:11px; }
+      .laptop-caption span { font-size:10px; }
+      .form { gap:8px; padding-left:13px; }
+      .form input { font-size:12px; }
+      .form-submit { font-size:11px; }
+      .site-footer { width:calc(100% - 40px); padding:18px 0; }
+    }
+    @media (max-width: 420px) {
+      .site-nav { align-items:center; }
+      .nav-links { gap:10px; }
+      .brand { font-size:15px; }
+      .nav-links a { font-size:9px; }
+      .hero-cn { font-size:23px; }
+      .hero-window-wrap { width:94vw; }
+      .window-state { font-size:8px; }
+      .privacy-visual { grid-template-columns:1fr; gap:11px; }
+      .privacy-link { display:none; }
+      .cloud-stop { grid-column:1; }
+      .machine-step { min-height:49px; }
+      .site-footer { align-items:flex-start; flex-direction:column; gap:7px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior:auto !important; animation:none !important; transition:none !important; }
+      html.motion-ready [data-enter], html.motion-ready .hero-window, html.motion-ready .caption-stage .caption-pair, html.motion-ready .caption-stage .caption-zh { opacity:1 !important; transform:none !important; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="site-nav" aria-label="主导航">
+    <a class="brand" href="#top">Lumen</a>
+    <div class="nav-links"><a href="#captions">实时字幕<span>›</span></a><a href="#privacy">隐私<span>›</span></a><a href="#join">试用名单<span>›</span></a></div>
+  </nav>
+
+  <main>
+    <section class="page-section hero" id="top">
+      <div class="content">
+        <p class="eyebrow" data-enter>课堂内容，清晰呈现</p>
+        <h1 data-enter>Lumen</h1>
+        <p class="hero-cn">听懂每一节课</p>
+        <p class="hero-en" lang="en">Understand every lecture.</p>
+        <p class="hero-copy">Mac 本机离线运行的课堂助手，让英文课堂更容易跟上、理解和回顾。</p>
+        <a class="primary-link" href="#join">加入试用名单</a>
+        <div class="hero-window-wrap">
+          <div class="demo-window hero-window" id="hero-window" aria-label="机械工程课堂字幕界面演示">
+            <div class="window-bar"><span class="window-dot red"></span><span class="window-dot amber"></span><span class="window-dot green"></span><span class="window-title">课堂字幕 · 机械工程</span><span class="window-state"><i></i>正在聆听</span></div>
+            <div class="demo-content"><div class="demo-context"><span>MECHANICAL ENGINEERING · LECTURE</span><span>EN → 中文</span></div><div class="caption-list" id="hero-captions"></div><div class="demo-foot"><span>本机语音识别</span><span class="demo-label">界面演示</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section intro" id="challenge">
+      <div class="content">
+        <p class="eyebrow" data-enter>英文课堂的节奏</p>
+        <h2 data-enter>听懂、记下、跟上，常常要同时完成。</h2>
+        <div class="intro-lines"><p>老师继续讲了，刚才那句还没听明白。</p><p>忙着记笔记时，又错过了接下来的重点。</p></div>
+      </div>
+    </section>
+
+    <section class="page-section feature-section" id="captions">
+      <div class="content">
+        <p class="eyebrow" data-enter>Live captions</p>
+        <h2 data-enter>实时字幕</h2>
+        <p class="section-copy" data-enter>把机械工程课堂里的英文讲解，逐句呈现在你的屏幕上。</p>
+        <div class="feature-window">
+          <div class="demo-window">
+            <div class="window-bar"><span class="window-dot red"></span><span class="window-dot amber"></span><span class="window-dot green"></span><span class="window-title">课堂字幕 · 实时英文</span></div>
+            <div class="demo-content"><div class="demo-context"><span>MECHANICAL ENGINEERING</span><span>ENGLISH CAPTIONS</span></div>
+              <div class="caption-stage" data-caption-stage>
+                <div class="caption-pair"><div class="caption-en">When a tensile load is applied, the bar elongates.</div><div class="caption-zh">受到拉伸载荷时，杆件会伸长。</div></div>
+                <div class="caption-pair"><div class="caption-en">Normal stress is force per unit cross-sectional area.</div><div class="caption-zh">正应力等于作用力除以横截面积。</div></div>
+                <div class="caption-pair"><div class="caption-en">A free body diagram shows every external force.</div><div class="caption-zh">受力图会标出所有外力。</div></div>
+                <div class="caption-pair"><div class="caption-en">Resolve the reaction into horizontal and vertical components.</div><div class="caption-zh">将支反力分解为水平方向和竖直方向的分量。</div></div>
+              </div>
+              <div class="demo-foot"><span>字幕按课堂内容逐句出现</span><span class="demo-label">界面演示</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section feature-section" id="translation">
+      <div class="content">
+        <p class="eyebrow" data-enter>Translation</p>
+        <h2 data-enter>中文翻译</h2>
+        <p class="section-copy" data-enter>英文字幕旁边，跟着一行贴近课堂语境的中文。</p>
+        <div class="feature-window">
+          <div class="demo-window">
+            <div class="window-bar"><span class="window-dot red"></span><span class="window-dot amber"></span><span class="window-dot green"></span><span class="window-title">课堂字幕 · 英中对照</span></div>
+            <div class="demo-content"><div class="demo-context"><span>MECHANICAL ENGINEERING</span><span>EN → 中文</span></div>
+              <div class="translation-stage caption-stage" data-caption-stage>
+                <div class="caption-pair"><div class="caption-en">Resolve the force into its horizontal and vertical components.</div><div class="caption-zh">将这个力分解为水平方向和竖直方向的分量。</div></div>
+              </div>
+              <div class="demo-foot"><span>英文原句与中文翻译</span><span class="demo-label">界面演示</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section feature-section" id="report">
+      <div class="content">
+        <p class="eyebrow" data-enter>After class</p>
+        <h2 data-enter>课后报告</h2>
+        <p class="section-copy" data-enter>回顾课堂主题、关键概念与值得复习的内容。</p>
+        <div class="feature-window">
+          <div class="demo-window report-ui">
+            <div class="report-top"><span>LESSON REPORT</span><span>机械工程 · 课堂回顾</span></div>
+            <div class="report-title" style="margin-top:20px">应力与受力分析</div>
+            <ul class="report-list">
+              <li class="report-row" data-enter><img src="assets/waveform.svg" alt="">轴向应力与应变</li>
+              <li class="report-row" data-enter><img src="assets/file-text.svg" alt="">自由体图与外力分析</li>
+              <li class="report-row" data-enter><img src="assets/translate.svg" alt="">课堂重点与复习提示</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section privacy-section" id="privacy">
+      <div class="content">
+        <p class="eyebrow" data-enter>Private by design</p>
+        <h2 data-enter>录音与识别，都留在你的 Mac。</h2>
+        <p class="section-copy" data-enter>录音和语音识别在 Mac 本机完成，课堂内容不上传云端。</p>
+        <div class="privacy-visual" data-enter aria-label="Mac 本机包含录音、识别、翻译流程，云端不接收内容">
+          <div class="local-machine"><div class="machine-title"><img src="assets/laptop.svg" alt="">Mac 本机</div><div class="machine-steps"><div class="machine-step"><img src="assets/waveform.svg" alt="">录音</div><div class="machine-step"><img src="assets/file-text.svg" alt="">识别</div><div class="machine-step"><img src="assets/translate.svg" alt="">翻译</div></div></div>
+          <div class="privacy-link" aria-hidden="true"></div>
+          <div class="cloud-stop"><div class="cloud-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 23.5h15a5.5 5.5 0 0 0 .2-11A8 8 0 0 0 8.3 11a6.3 6.3 0 0 0 .2 12.5Z"/></svg></div><span>不上传</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section device-section" id="device">
+      <div class="content">
+        <p class="eyebrow" data-enter>Made for Mac</p>
+        <h2 data-enter>为 Apple Silicon Mac 而设计。</h2>
+        <p class="section-copy" data-enter>课堂字幕在熟悉的 Mac 屏幕上清晰呈现。</p>
+        <div class="laptop" data-enter aria-label="CSS 绘制的 MacBook 字幕界面示意">
+          <span class="laptop-camera"></span><div class="laptop-screen"><div class="laptop-top"><span>Lumen · Live captions</span><span>EN → 中文</span></div>
+            <div class="laptop-captions"><div class="laptop-caption"><strong>The reaction force balances the applied load.</strong><span>反作用力与施加的载荷保持平衡。</span></div><div class="laptop-caption"><strong>We can now calculate the bending moment.</strong><span>现在我们可以计算弯矩。</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-section principle" id="principle">
+      <div class="content"><p class="eyebrow" data-enter>A learning principle</p><h2 data-enter lang="en">Remove the barriers to learning, not the work that creates learning.</h2></div>
+    </section>
+
+    <section class="page-section join-section" id="join">
+      <div class="content">
+        <p class="eyebrow" data-enter>Early access</p>
+        <h2 data-enter>一起让课堂更容易听懂。</h2>
+        <p class="section-copy" data-enter>留下邮箱，了解 Lumen 试用计划。此表单仅作页面演示，不会发送或保存你的信息。</p>
+        <form class="form" id="signup-form"><label for="email" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">邮箱地址</label><input id="email" type="email" placeholder="你的邮箱地址" autocomplete="email" required><button class="form-submit" type="submit">加入试用名单<span>›</span></button></form>
+        <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>© Lumen</span><span>Icons by <a href="https://phosphoricons.com/" rel="noreferrer">Phosphor Icons</a> · MIT License</span></footer>
+
+  <script>
+    const lessonLines = [
+      ['When a tensile load is applied, the bar elongates.', '受到拉伸载荷时，杆件会伸长。'],
+      ['Normal stress is force per unit cross-sectional area.', '正应力等于作用力除以横截面积。'],
+      ['A free body diagram shows every external force.', '受力图会标出所有外力。'],
+      ['Resolve the reaction into horizontal and vertical components.', '将支反力分解为水平方向和竖直方向的分量。'],
+      ['The bending moment reaches a maximum at midspan.', '最大弯矩出现在跨中位置。']
+    ];
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const heroCaptions = document.getElementById('hero-captions');
+    let captionTimer;
+
+    function makeCaption(pair) {
+      const item = document.createElement('div');
+      item.className = 'caption-pair';
+      const english = document.createElement('div');
+      english.className = 'caption-en';
+      english.textContent = pair[0];
+      const chinese = document.createElement('div');
+      chinese.className = 'caption-zh';
+      chinese.textContent = pair[1];
+      item.append(english, chinese);
+      return item;
+    }
+
+    function renderHeroCaptions() {
+      window.clearTimeout(captionTimer);
+      heroCaptions.replaceChildren();
+      if (reducedMotion.matches) {
+        lessonLines.forEach(line => heroCaptions.append(makeCaption(line)));
+        return;
+      }
+      heroCaptions.append(makeCaption(lessonLines[0]), makeCaption(lessonLines[1]));
+      let next = 2;
+      function revealNext() {
+        if (next === lessonLines.length) {
+          heroCaptions.replaceChildren();
+          next = 0;
+        }
+        heroCaptions.append(makeCaption(lessonLines[next]));
+        next += 1;
+        captionTimer = window.setTimeout(revealNext, 2500);
+      }
+      captionTimer = window.setTimeout(revealNext, 2500);
+    }
+
+    function revealStaticState() {
+      window.clearTimeout(captionTimer);
+      document.documentElement.classList.remove('motion-ready');
+      document.querySelectorAll('[data-enter], .caption-pair').forEach(node => node.classList.add('is-visible'));
+      renderHeroCaptions();
+    }
+
+    function enableScrollMotion() {
+      if (reducedMotion.matches) {
+        revealStaticState();
+        return;
+      }
+      document.documentElement.classList.add('motion-ready');
+      renderHeroCaptions();
+      if (!('IntersectionObserver' in window)) {
+        revealStaticState();
+        return;
+      }
+
+      const entryObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          entryObserver.unobserve(entry.target);
+        });
+      }, { threshold: .16 });
+      document.querySelectorAll('[data-enter], #hero-window').forEach(node => entryObserver.observe(node));
+
+      const captionObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const lines = [...entry.target.querySelectorAll('.caption-pair')];
+          lines.forEach((line, index) => window.setTimeout(() => line.classList.add('is-visible'), index * 520));
+          captionObserver.unobserve(entry.target);
+        });
+      }, { threshold: .18 });
+      document.querySelectorAll('[data-caption-stage]').forEach(node => captionObserver.observe(node));
+    }
+
+    enableScrollMotion();
+    reducedMotion.addEventListener?.('change', () => {
+      if (reducedMotion.matches) revealStaticState();
+      else window.location.reload();
+    });
+
+    document.getElementById('signup-form').addEventListener('submit', function (event) {
+      event.preventDefault();
+      document.getElementById('form-status').textContent = '已记录（演示）';
+      this.reset();
+    });
+  </script>
+</body>
+</html>
