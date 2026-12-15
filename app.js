@@ -101,7 +101,7 @@
       'note1.title': '课后报告',
       'note1.body': '测试中，即将开放。',
       'note2.title': 'Glow',
-      'note2.body': 'Glow：针对这堂课的字幕、报告或讲义回答你的问题。',
+      'note2.body': 'Glow：针对这堂课的字幕或讲义回答你的问题。',
       'note3.title': '免费',
       'note3.body': 'Mac 和 Windows 都能用。',
 
@@ -214,7 +214,7 @@
       'note1.title': 'Post-class report',
       'note1.body': 'In testing, coming soon.',
       'note2.title': 'Glow',
-      'note2.body': "Glow answers your questions about this lesson's captions, report, or slides.",
+      'note2.body': "Glow answers your questions about this lesson's captions or slides.",
       'note3.title': 'Free',
       'note3.body': 'Works on Mac and Windows.',
 

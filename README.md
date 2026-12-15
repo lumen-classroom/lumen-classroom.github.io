@@ -24,7 +24,7 @@ Lumen 是一款免费的本机课堂助手：上课时在电脑上录音，并�
 
 ## Glow（课后问答助手）
 
-- **Mac**：Glow 在本机运行，下课后可以针对这节课的字幕、报告和课件提问。
+- **Mac**：Glow 在本机运行，下课后可以针对这节课的字幕和课件提问。
 - **Windows**：Glow 即将支持，目前请在 Mac 版使用。
 
 ## 下载
@@ -71,7 +71,7 @@ In testing, coming soon.
 
 ## Glow (post-class Q&A assistant)
 
-- **Mac**: Glow runs on your computer. After class, ask questions about this lesson's captions, report, and course materials.
+- **Mac**: Glow runs on your computer. After class, ask questions about this lesson's captions and course materials.
 - **Windows**: Glow is coming soon on Windows — for now, please use the Mac version.
 
 ## Download
