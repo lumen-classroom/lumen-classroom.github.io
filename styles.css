@@ -640,7 +640,8 @@ html[lang="en"] .lang-en {
   width: 7px;
   height: 7px;
   border-radius: 2px;
-  background: var(--app-ink);
+  object-fit: cover;
+  flex-shrink: 0;
 }
 
 .app-title-right {
