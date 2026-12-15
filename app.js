@@ -5,6 +5,8 @@
   var reduceMotion = reduceQuery.matches;
   var mobileHeroQuery = window.matchMedia('(max-width: 820px), (hover: none) and (pointer: coarse)');
   var isMobileHero = mobileHeroQuery.matches;
+  /* Same gate as the CSS @supports (animation-timeline: view()) block. */
+  var scrollDrivenHero = !!(window.CSS && window.CSS.supports && window.CSS.supports('animation-timeline', 'view()'));
   var params = new URLSearchParams(window.location.search);
   var isCapture = params.get('capture') === '1';
   if (isCapture) document.documentElement.classList.add('capture-mode');
@@ -947,6 +949,9 @@
 
   function enterHeroWindow() {
     if (!heroWindow || !isMobileHero) return;
+    /* With CSS scroll-driven animations the compositor owns the window pose;
+       there is no one-shot entrance. */
+    if (scrollDrivenHero) return;
     if (reduceMotion || isCapture) {
       heroEntered = true;
       heroWindow.classList.add('is-entered', 'is-entrance-done');
@@ -959,12 +964,12 @@
       heroEntranceTimer = window.setTimeout(function () {
         heroEntranceTimer = 0;
         heroWindow.classList.add('is-entrance-done');
-      }, 520);
+      }, 820);
     }
     startHeroTimeline();
   }
 
-  /* Phones never use the scroll-following transform; desktop keeps it. */
+  /* Phones never write the scroll-following transform from JS; desktop keeps it. */
   function applyHeroMode() {
     isMobileHero = mobileHeroQuery.matches;
     if (!heroWindow) return;
@@ -973,7 +978,14 @@
       heroWindow.classList.remove('is-animating');
       if (heroWindow.style.transform) heroWindow.style.transform = '';
       heroTransformLast = '';
-      if (heroVisible) {
+      if (scrollDrivenHero) {
+        heroEntered = false;
+        if (heroEntranceTimer) {
+          window.clearTimeout(heroEntranceTimer);
+          heroEntranceTimer = 0;
+        }
+        heroWindow.classList.remove('is-entered', 'is-entrance-done');
+      } else if (heroVisible) {
         enterHeroWindow();
       } else if (reduceMotion || isCapture) {
         heroEntered = true;
@@ -1001,14 +1013,14 @@
       var heroObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           heroVisible = entry.isIntersecting;
-          if (isMobileHero && entry.isIntersecting) enterHeroWindow();
+          if (isMobileHero && !scrollDrivenHero && entry.isIntersecting) enterHeroWindow();
           syncHeroActivity();
         });
       }, { threshold: 0 });
       heroObserver.observe(heroWindow);
     } else {
       heroVisible = true;
-      if (isMobileHero) enterHeroWindow();
+      if (isMobileHero && !scrollDrivenHero) enterHeroWindow();
       syncHeroActivity();
     }
   }
@@ -1025,12 +1037,16 @@
   function resetHero() {
     heroCapShown = 0;
     renderHeroCapCount(0, true);
+    /* With the mobile scroll-driven scene the window is flex-centered in a
+       sticky stage, so its height must already match the filled captions:
+       keep the row text in place (rows are opacity:0 until they appear). */
+    var keepCaptionSpace = isMobileHero && scrollDrivenHero;
     heroRows.forEach(function (row) {
       var en = $('.app-en', row);
       var zh = $('.app-zh', row);
-      if (en) en.textContent = '';
+      if (en && !keepCaptionSpace) en.textContent = '';
       if (zh) {
-        zh.textContent = '';
+        if (!keepCaptionSpace) zh.textContent = '';
         zh.classList.remove('is-in');
         zh.classList.add('is-pending');
       }
@@ -1065,10 +1081,20 @@
 
   function updateHero(heroRect, viewportH) {
     if (!heroScroll || !heroSticky || !heroWindow) return;
-    /* Phones: no scroll-following transform writes at all. */
-    if (isMobileHero) return;
     if (reduceMotion || isCapture) return;
     if (!heroRect || !metrics.heroTotal || metrics.heroTotal <= 0) return;
+
+    /* Phones with CSS scroll-driven animations: the compositor animates the
+       window from the scroll timeline; JS only watches progress to start the
+       caption timeline at p >= 0.5 (same trigger point as desktop) and never
+       writes to #heroWindow. Phones without it have no scroll scene. */
+    if (isMobileHero) {
+      if (!scrollDrivenHero) return;
+      if (heroRect.bottom <= 0 || heroRect.top >= viewportH) return;
+      var mobileP = clamp((metrics.navH - heroRect.top) / metrics.heroTotal, 0, 1);
+      if (mobileP >= 0.5) startHeroTimeline();
+      return;
+    }
 
     /* Off screen: nothing to compute, and drop the compositor hint. */
     if (heroRect.bottom <= 0 || heroRect.top >= viewportH) {
@@ -1725,7 +1751,7 @@
       fillLiveFinal();
       fillLaptopFinal();
       setStemFinal();
-      if (isMobileHero && heroWindow) {
+      if (isMobileHero && !scrollDrivenHero && heroWindow) {
         heroEntered = true;
         if (heroEntranceTimer) {
           window.clearTimeout(heroEntranceTimer);
