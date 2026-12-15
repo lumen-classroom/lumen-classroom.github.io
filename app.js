@@ -312,6 +312,8 @@
     var d = dict[lang];
     if (!d) return;
     currentLang = lang;
+    layoutDirty = true;
+    requestUpdate();
 
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
 
@@ -430,20 +432,32 @@
     });
   }
 
-  function syncHeader() {
-    if (!siteHeader) return;
-    siteHeader.classList.toggle('is-scrolled', window.scrollY > 4);
-  }
+  /* Header state is applied inside the single rAF scroll loop (see bottom). */
+  var headerScrolled = null;
 
-  syncHeader();
-  window.addEventListener('scroll', syncHeader, { passive: true });
+  function applyHeader(scrolled) {
+    if (!siteHeader) return;
+    if (headerScrolled === scrolled) return;
+    headerScrolled = scrolled;
+    siteHeader.classList.toggle('is-scrolled', scrolled);
+  }
 
   /* Reveal */
   var revealEls = $$('[data-reveal]');
 
+  function revealEl(el) {
+    if (el.classList.contains('is-in')) return;
+    el.classList.add('is-in');
+    /* Drop will-change once the one-shot transition has finished. */
+    window.setTimeout(function () {
+      el.classList.add('is-done');
+    }, 720);
+  }
+
   function revealAll() {
     revealEls.forEach(function (el) {
       el.classList.add('is-in');
+      el.classList.add('is-done');
     });
   }
 
@@ -454,7 +468,7 @@
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         revealObserver.unobserve(entry.target);
-        entry.target.classList.add('is-in');
+        revealEl(entry.target);
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
 
@@ -542,10 +556,13 @@
   var heroBarValues = heroBars.map(function () {
     return 0.12;
   });
+  var heroBarLast = [];
   var waveform = null;
   var lessonSeconds = 42 * 60 + 18;
   var clockActive = false;
   var clockLast = 0;
+  var clockTimer = 0;
+  var clockRendered = '';
   var heroVisible = false;
   var heroTimeline = null;
   var heroTimelineStart = 0;
@@ -553,6 +570,10 @@
   var heroTimelineRunning = false;
   var heroTimelineDone = false;
   var heroFrame = 0;
+  var heroMoving = false;
+  var heroTransformLast = '';
+  var waveOut = [];
+  var layoutDirty = true;
 
   function formatClock(seconds) {
     var total = Math.max(0, Math.floor(seconds));
@@ -569,36 +590,59 @@
     return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
 
-  function renderClock() {
-    if (heroClock) heroClock.textContent = formatClock(lessonSeconds);
+  function renderClock(force) {
+    if (!heroClock) return;
+    var text = formatClock(lessonSeconds);
+    if (!force && text === clockRendered) return;
+    clockRendered = text;
+    heroClock.textContent = text;
   }
 
   function clockCanRun() {
-    return heroVisible && !document.hidden;
+    return heroVisible && !document.hidden && !isCapture;
   }
 
+  /* 1 Hz wall clock; the DOM is only written when the visible text changes. */
   function tickClock() {
-    var now = performance.now();
-    if (clockCanRun()) {
-      if (!clockActive) {
-        clockActive = true;
-        clockLast = now;
-      }
-      var delta = (now - clockLast) / 1000;
-      if (delta > 0) {
-        lessonSeconds += delta;
-        clockLast = now;
-        renderClock();
-      }
-    } else {
-      clockActive = false;
+    if (!clockCanRun()) {
+      stopClock();
+      return;
     }
+    var now = performance.now();
+    if (!clockActive) {
+      clockActive = true;
+      clockLast = now;
+      return;
+    }
+    var delta = (now - clockLast) / 1000;
+    if (delta <= 0) return;
+    clockLast = now;
+    lessonSeconds += delta;
+    renderClock(false);
+  }
+
+  function startClock() {
+    if (!heroWindow || !heroClock || clockTimer) return;
+    clockActive = true;
+    clockLast = performance.now();
+    clockTimer = window.setInterval(tickClock, 1000);
+  }
+
+  function stopClock() {
+    if (clockTimer) {
+      window.clearInterval(clockTimer);
+      clockTimer = 0;
+    }
+    clockActive = false;
   }
 
   function setBarValues(values) {
     for (var i = 0; i < heroBars.length; i += 1) {
       var value = clamp(values[i] === undefined ? 0.12 : values[i], 0, 1);
-      heroBars[i].style.transform = 'scaleY(' + (0.08 + 0.92 * value).toFixed(3) + ')';
+      var next = 'scaleY(' + (0.08 + 0.92 * value).toFixed(3) + ')';
+      if (heroBarLast[i] === next) continue;
+      heroBarLast[i] = next;
+      heroBars[i].style.transform = next;
     }
   }
 
@@ -631,18 +675,22 @@
     return scaled;
   }
 
-  function blendLow(a, b, mix) {
-    var out = [];
+  function blendLow(a, b, mix, out) {
     for (var i = 0; i < heroBars.length; i += 1) {
       var av = a[i] === undefined ? 0.04 : a[i];
       var bv = b[i] === undefined ? av : b[i];
-      out.push(av + (bv - av) * mix);
+      out[i] = av + (bv - av) * mix;
     }
     return out;
   }
 
-  function idleWave(t) {
-    if (!heroTimeline) return quietFrame(0);
+  function idleWave(t, out) {
+    var target = out || [];
+    if (!heroTimeline) {
+      var quiet = quietFrame(0);
+      for (var q = 0; q < heroBars.length; q += 1) target[q] = quiet[q] === undefined ? 0.04 : quiet[q];
+      return target;
+    }
     var prev = null;
     var next = null;
     for (var i = 0; i < heroTimeline.length; i += 1) {
@@ -657,11 +705,11 @@
       var gapStart = prev.start + prev.duration;
       var gapEnd = next.start;
       var mix = clamp((t - gapStart) / Math.max(0.001, gapEnd - gapStart), 0, 1);
-      return blendLow(quietFrame(prev.sentence), quietFrame(next.sentence), mix);
+      return blendLow(quietFrame(prev.sentence), quietFrame(next.sentence), mix, target);
     }
-    if (prev) return quietFrame(prev.sentence);
-    if (next) return quietFrame(next.sentence);
-    return quietFrame(0);
+    var still = prev ? quietFrame(prev.sentence) : (next ? quietFrame(next.sentence) : quietFrame(0));
+    for (var j = 0; j < heroBars.length; j += 1) target[j] = still[j] === undefined ? 0.04 : still[j];
+    return target;
   }
 
   function currentSentence(t) {
@@ -673,9 +721,9 @@
     return null;
   }
 
-  function waveTarget(t) {
+  function waveTarget(t, out) {
     var item = currentSentence(t);
-    if (!item || !waveform || !waveform.sentences[item.sentence]) return idleWave(t);
+    if (!item || !waveform || !waveform.sentences[item.sentence]) return idleWave(t, out);
     var data = waveform.sentences[item.sentence];
     var local = t - item.start;
     var pos = local * (data.fps || 33.333);
@@ -683,15 +731,14 @@
     var frac = pos - index;
     var a = data.frames[index] || data.frames[data.frames.length - 1];
     var b = data.frames[index + 1] || a;
-    var out = [];
     for (var i = 0; i < heroBars.length; i += 1) {
-      out.push(a[i] * (1 - frac) + b[i] * frac);
+      out[i] = a[i] * (1 - frac) + b[i] * frac;
     }
     return out;
   }
 
   function smoothWave(t) {
-    var target = waveTarget(t);
+    var target = waveTarget(t, waveOut);
     for (var i = 0; i < heroBars.length; i += 1) {
       heroBarValues[i] += (target[i] - heroBarValues[i]) * 0.45;
     }
@@ -731,6 +778,9 @@
         duration: duration,
         sentence: sentenceIndex,
         row: row,
+        en: $('.app-en', row),
+        zh: $('.app-zh', row),
+        timeEl: $('.app-time', row),
         schedule: schedule,
         spans: [],
         shown: [],
@@ -745,17 +795,14 @@
     return items;
   }
 
-  function setRowTime(row) {
-    var time = $('.app-time', row);
-    if (time) time.textContent = formatStamp(lessonSeconds);
+  function setRowTime(item) {
+    if (item.timeEl) item.timeEl.textContent = formatStamp(lessonSeconds);
   }
 
   function updateHeroTimeline(t) {
     if (!heroTimeline) return;
     heroTimeline.forEach(function (item) {
       var row = item.row;
-      var en = $('.app-en', row);
-      var zh = $('.app-zh', row);
       if (!item.rowShown && t >= item.start) {
         item.rowShown = true;
         heroCapShown += 1;
@@ -763,11 +810,11 @@
         if (heroEmpty) heroEmpty.classList.remove('is-on');
         row.classList.add('is-in');
         if (!item.timeSet) {
-          setRowTime(row);
+          setRowTime(item);
           item.timeSet = true;
         }
-        if (en) {
-          item.spans = wordsInto(en, row.getAttribute('data-en') || '');
+        if (item.en) {
+          item.spans = wordsInto(item.en, row.getAttribute('data-en') || '');
           item.shown = item.spans.map(function () {
             return false;
           });
@@ -782,10 +829,10 @@
       }
       if (!item.zhShown && t >= item.zhAt) {
         item.zhShown = true;
-        if (zh) {
-          zh.textContent = row.getAttribute('data-zh') || '';
-          zh.classList.remove('is-pending');
-          zh.classList.add('is-in');
+        if (item.zh) {
+          item.zh.textContent = row.getAttribute('data-zh') || '';
+          item.zh.classList.remove('is-pending');
+          item.zh.classList.add('is-in');
         }
       }
     });
@@ -795,6 +842,7 @@
     if (!heroTimelineRunning) return;
     if (!clockCanRun()) {
       pauseHeroTimeline();
+      stopClock();
       return;
     }
     var t = (now - heroTimelineStart) / 1000;
@@ -803,7 +851,8 @@
     if (t >= heroTimeline.end) {
       heroTimelineRunning = false;
       heroTimelineDone = true;
-      heroBarValues = idleWave(0);
+      heroFrame = 0;
+      idleWave(0, heroBarValues);
       setBarValues(heroBarValues);
       return;
     }
@@ -812,6 +861,7 @@
 
   function startHeroTimeline() {
     if (heroPlayed || reduceMotion || isCapture) return;
+    if (!heroVisible || document.hidden) return;
     heroPlayed = true;
     heroCapShown = 0;
     renderHeroCapCount(0, true);
@@ -827,11 +877,13 @@
     if (!heroTimelineRunning) return;
     heroTimelinePaused = (performance.now() - heroTimelineStart) / 1000;
     heroTimelineRunning = false;
-    window.cancelAnimationFrame(heroFrame);
+    if (heroFrame) window.cancelAnimationFrame(heroFrame);
+    heroFrame = 0;
   }
 
   function resumeHeroTimeline() {
     if (!heroPlayed || heroTimelineDone || heroTimelineRunning) return;
+    if (!heroVisible || document.hidden || reduceMotion || isCapture) return;
     heroTimelineStart = performance.now() - heroTimelinePaused * 1000;
     heroTimelineRunning = true;
     heroFrame = window.requestAnimationFrame(heroTick);
@@ -839,11 +891,10 @@
 
   function syncHeroActivity() {
     if (clockCanRun()) {
-      clockLast = performance.now();
-      clockActive = true;
+      startClock();
       resumeHeroTimeline();
     } else {
-      clockActive = false;
+      stopClock();
       pauseHeroTimeline();
     }
   }
@@ -887,9 +938,8 @@
 
   initHeroShot();
   loadWaveform();
-  renderClock();
+  renderClock(true);
   setLowWave();
-  window.setInterval(tickClock, 200);
 
   if (heroWindow) {
     if ('IntersectionObserver' in window) {
@@ -949,24 +999,40 @@
     resetHero();
   }
 
-  function updateHero() {
+  function updateHero(heroRect, viewportH) {
     if (!heroScroll || !heroSticky || !heroWindow) return;
     if (reduceMotion || isCapture) return;
+    if (!heroRect || !metrics.heroTotal || metrics.heroTotal <= 0) return;
 
-    var navH = siteHeader ? siteHeader.offsetHeight : 52;
-    var stageH = heroSticky.offsetHeight;
-    var total = heroScroll.offsetHeight - stageH;
-    if (total <= 0) return;
+    /* Off screen: nothing to compute, and drop the compositor hint. */
+    if (heroRect.bottom <= 0 || heroRect.top >= viewportH) {
+      if (heroMoving) {
+        heroMoving = false;
+        heroWindow.classList.remove('is-animating');
+      }
+      return;
+    }
 
-    var rect = heroScroll.getBoundingClientRect();
-    var p = clamp((navH - rect.top) / total, 0, 1);
+    var navH = metrics.navH;
+    var total = metrics.heroTotal;
+    var p = clamp((navH - heroRect.top) / total, 0, 1);
     var eased = 1 - Math.pow(1 - clamp(p / 0.62, 0, 1), 3);
 
     var scale = 0.85 + 0.15 * eased;
     var rotate = 7 * (1 - eased);
     var lift = 20 * (1 - eased);
 
-    heroWindow.style.transform = 'perspective(1600px) translateY(' + lift.toFixed(2) + 'px) rotateX(' + rotate.toFixed(3) + 'deg) scale(' + scale.toFixed(4) + ')';
+    var nextTransform = 'perspective(1600px) translateY(' + lift.toFixed(2) + 'px) rotateX(' + rotate.toFixed(3) + 'deg) scale(' + scale.toFixed(4) + ')';
+    if (nextTransform !== heroTransformLast) {
+      heroTransformLast = nextTransform;
+      heroWindow.style.transform = nextTransform;
+    }
+
+    var moving = p > 0 && p < 1;
+    if (moving !== heroMoving) {
+      heroMoving = moving;
+      heroWindow.classList.toggle('is-animating', moving);
+    }
 
     if (p >= 0.5) startHeroTimeline();
   }
@@ -1286,7 +1352,14 @@
     positionStrikes();
   }
 
+  var stemInteractive = false;
+  var hitInteractive = null;
+  var stemCache = {};
+  var stemState = { revealed: false, terms: [false, false, false] };
+
   function setHitState(interactive) {
+    if (hitInteractive === interactive) return;
+    hitInteractive = interactive;
     [hNumHit, hDenHit].forEach(function (hit) {
       if (!hit) return;
       hit.setAttribute('tabindex', interactive ? '0' : '-1');
@@ -1294,10 +1367,27 @@
     });
   }
 
+  function stemOpacity(el, key, value) {
+    if (!el) return;
+    var next = value.toFixed(3);
+    if (stemCache[key] === next) return;
+    stemCache[key] = next;
+    el.style.opacity = next;
+  }
+
+  function stemScale(el, key, value) {
+    if (!el) return;
+    var next = value.toFixed(4);
+    if (stemCache[key] === next) return;
+    stemCache[key] = next;
+    el.style.transform = 'scaleX(' + next + ')';
+  }
+
   function cancelHManually() {
     if (!stemFormula || manualCancelled) return;
     if (!stemFormula.classList.contains('is-interactive')) return;
     manualCancelled = true;
+    stemInteractive = false;
     stemFormula.classList.add('is-manual-cancel');
     stemFormula.classList.remove('is-interactive');
     setHitState(false);
@@ -1308,6 +1398,7 @@
   function resetManualCancel() {
     if (!manualCancelled) return;
     manualCancelled = false;
+    stemInteractive = false;
     if (stemFormula) stemFormula.classList.remove('is-manual-cancel', 'is-interactive');
     setHitState(false);
   }
@@ -1343,38 +1434,35 @@
 
   function setStemFinal() {
     resetManualCancel();
-    if (stemSpoken) stemSpoken.style.opacity = '0';
-    if (fxSimple) fxSimple.style.opacity = '0';
-    if (fxFraction) fxFraction.style.opacity = '1';
-    if (fracLine) fracLine.style.strokeDashoffset = '0';
-    if (hDen) hDen.style.opacity = '0.18';
-    if (strikeLayer) strikeLayer.style.opacity = '0.55';
-    if (strikeNum) strikeNum.style.strokeDashoffset = '0';
-    if (strikeDen) strikeDen.style.strokeDashoffset = '0';
-    if (hNum) hNum.style.opacity = '0.18';
-    if (hSimple) hSimple.style.opacity = '0.18';
+    stemOpacity(stemSpoken, 'spoken', 0);
+    stemOpacity(fxSimple, 'simple', 0);
+    stemOpacity(fxFraction, 'fraction', 1);
+    stemScale(fracLine, 'fracLine', 1);
+    stemOpacity(hDen, 'hDen', 0.18);
+    stemOpacity(strikeLayer, 'strikeLayer', 0.55);
+    stemScale(strikeNum, 'strikeNum', 1);
+    stemScale(strikeDen, 'strikeDen', 1);
+    stemOpacity(hNum, 'hNum', 0.18);
+    stemOpacity(hSimple, 'hSimple', 0.18);
     stemTerms.forEach(function (term) {
       term.classList.add('is-in');
     });
     if (stemTermsList) stemTermsList.classList.add('is-revealed');
     if (stemFormula) stemFormula.classList.remove('is-interactive');
+    stemInteractive = false;
+    stemState.revealed = true;
+    stemState.terms = [true, true, true];
     setHitState(false);
   }
 
-  function updateStem() {
+  function updateStem(stemRect, viewportH) {
     if (!stem || !stemSticky) return;
-    if (reduceMotion || isCapture) {
-      setStemFinal();
-      return;
-    }
+    if (reduceMotion || isCapture) return;
+    if (!stemRect || !metrics.stemTotal || metrics.stemTotal <= 0) return;
+    /* Far above or below the viewport: skip all style work. */
+    if (stemRect.bottom < -240 || stemRect.top > viewportH + 240) return;
 
-    var navH = siteHeader ? siteHeader.offsetHeight : 52;
-    var stageH = stemSticky.offsetHeight;
-    var total = stem.offsetHeight - stageH;
-    if (total <= 0) return;
-
-    var rect = stem.getBoundingClientRect();
-    var p = clamp((navH - rect.top) / total, 0, 1);
+    var p = clamp((metrics.navH - stemRect.top) / metrics.stemTotal, 0, 1);
 
     if (manualCancelled && p < 0.28) resetManualCancel();
 
@@ -1388,28 +1476,37 @@
     var cancel = smoothstep(0.62, 0.7, p);
 
     if (!manualCancelled) {
-      if (stemSpoken) stemSpoken.style.opacity = String(1 - spokenOut);
-      if (fxSimple) fxSimple.style.opacity = String(simpleIn);
-      if (fxFraction) fxFraction.style.opacity = String(fractionIn);
-      if (fracLine) fracLine.style.strokeDashoffset = String(1 - lineDraw);
-      if (hDen) hDen.style.opacity = String(denIn * (1 - 0.82 * cancel));
-      if (strikeLayer) strikeLayer.style.opacity = String(strikeIn);
-      if (strikeNum) strikeNum.style.strokeDashoffset = String(1 - strikeDraw);
-      if (strikeDen) strikeDen.style.strokeDashoffset = String(1 - strikeDraw);
-      if (hNum) hNum.style.opacity = String(1 - 0.82 * cancel);
-      if (hSimple) hSimple.style.opacity = String(1 - 0.82 * cancel);
+      stemOpacity(stemSpoken, 'spoken', 1 - spokenOut);
+      stemOpacity(fxSimple, 'simple', simpleIn);
+      stemOpacity(fxFraction, 'fraction', fractionIn);
+      stemScale(fracLine, 'fracLine', lineDraw);
+      stemOpacity(hDen, 'hDen', denIn * (1 - 0.82 * cancel));
+      stemOpacity(strikeLayer, 'strikeLayer', strikeIn);
+      stemScale(strikeNum, 'strikeNum', strikeDraw);
+      stemScale(strikeDen, 'strikeDen', strikeDraw);
+      stemOpacity(hNum, 'hNum', 1 - 0.82 * cancel);
+      stemOpacity(hSimple, 'hSimple', 1 - 0.82 * cancel);
     }
 
     var interactive = !manualCancelled && p > 0.37 && p < 0.51;
-    if (stemFormula) {
+    if (stemFormula && interactive !== stemInteractive) {
+      stemInteractive = interactive;
       stemFormula.classList.toggle('is-interactive', interactive);
     }
     setHitState(interactive);
 
-    if (stemTermsList) stemTermsList.classList.toggle('is-revealed', p > 0.7);
-    if (stemTerms[0]) stemTerms[0].classList.toggle('is-in', p > 0.72);
-    if (stemTerms[1]) stemTerms[1].classList.toggle('is-in', p > 0.78);
-    if (stemTerms[2]) stemTerms[2].classList.toggle('is-in', p > 0.84);
+    var revealed = p > 0.7;
+    if (stemTermsList && revealed !== stemState.revealed) {
+      stemState.revealed = revealed;
+      stemTermsList.classList.toggle('is-revealed', revealed);
+    }
+    var termFlags = [p > 0.72, p > 0.78, p > 0.84];
+    for (var ti = 0; ti < 3; ti += 1) {
+      if (stemTerms[ti] && termFlags[ti] !== stemState.terms[ti]) {
+        stemState.terms[ti] = termFlags[ti];
+        stemTerms[ti].classList.toggle('is-in', termFlags[ti]);
+      }
+    }
   }
 
   /* FAQ */
@@ -1440,6 +1537,8 @@
           panel.style.maxHeight = '';
           panel.style.overflow = '';
           panel.dataset.busy = '0';
+          layoutDirty = true;
+          requestUpdate();
         });
         return;
       }
@@ -1457,16 +1556,41 @@
         panel.style.maxHeight = 'none';
         panel.style.overflow = '';
         panel.dataset.busy = '0';
+        layoutDirty = true;
+        requestUpdate();
       });
     });
   });
 
-  /* Scroll loop */
+  /* Scroll loop: a single rAF-throttled handler, at most one update per frame.
+     Layout reads happen first; every DOM write happens afterwards. */
   var ticking = false;
+  var metrics = { navH: 52, heroTotal: 0, stemTotal: 0 };
+
+  function measureMetrics() {
+    metrics.navH = siteHeader ? siteHeader.offsetHeight : 52;
+    if (heroScroll && heroSticky) {
+      metrics.heroTotal = heroScroll.offsetHeight - heroSticky.offsetHeight;
+    }
+    if (stem && stemSticky) {
+      metrics.stemTotal = stem.offsetHeight - stemSticky.offsetHeight;
+    }
+    layoutDirty = false;
+  }
 
   function updateAll() {
-    updateHero();
-    updateStem();
+    var viewportH = window.innerHeight;
+    var scrollY = window.scrollY;
+
+    /* READ phase */
+    if (layoutDirty) measureMetrics();
+    var heroRect = heroScroll ? heroScroll.getBoundingClientRect() : null;
+    var stemRect = stem ? stem.getBoundingClientRect() : null;
+
+    /* WRITE phase */
+    applyHeader(scrollY > 4);
+    updateHero(heroRect, viewportH);
+    updateStem(stemRect, viewportH);
   }
 
   function requestUpdate() {
@@ -1480,17 +1604,29 @@
 
   window.addEventListener('scroll', requestUpdate, { passive: true });
   window.addEventListener('resize', function () {
+    layoutDirty = true;
     layoutFormula();
     requestUpdate();
   });
+  window.addEventListener('load', function () {
+    layoutDirty = true;
+    requestUpdate();
+  });
+
+  function relayout() {
+    layoutDirty = true;
+    layoutFormula();
+    requestUpdate();
+  }
 
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(layoutFormula);
+    document.fonts.ready.then(relayout);
   } else {
-    window.setTimeout(layoutFormula, 250);
+    window.setTimeout(relayout, 250);
   }
 
   layoutFormula();
+  if (reduceMotion || isCapture) setStemFinal();
   updateAll();
 
   /* Class dismissed: once, when the footer is fully on screen. */
@@ -1523,7 +1659,13 @@
       fillLiveFinal();
       fillLaptopFinal();
       setStemFinal();
-      if (heroWindow) heroWindow.style.transform = '';
+      if (heroWindow) {
+        heroWindow.style.transform = '';
+        heroWindow.classList.remove('is-animating');
+      }
+      heroTransformLast = '';
+      heroMoving = false;
+      layoutDirty = true;
       updateAll();
     }
   });

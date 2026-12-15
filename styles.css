@@ -161,18 +161,19 @@ h3 {
 .skip-link {
   position: absolute;
   left: 16px;
-  top: -80px;
+  top: 12px;
   z-index: 200;
   padding: 8px 16px;
   border-radius: 8px;
   background: var(--ink);
   color: var(--white);
   font-size: var(--fs-small);
-  transition: top 0.15s var(--ease);
+  transform: translateY(-92px);
+  transition: transform 0.15s var(--ease);
 }
 
 .skip-link:focus {
-  top: 12px;
+  transform: translateY(0);
 }
 
 section[id] {
@@ -487,11 +488,27 @@ html[lang="en"] .lang-en {
 }
 
 .hero-window-stage {
+  position: relative;
   width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 0;
+}
+
+/* Pre-rendered glow for phones: static radial gradient instead of a live
+   90px box-shadow on a transformed layer (see mobile block near the end). */
+.hero-window-stage::before {
+  content: "";
+  display: none;
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  top: -6%;
+  bottom: -16%;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 58%, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.12) 50%, rgba(0, 0, 0, 0.07) 72%, rgba(0, 0, 0, 0.02) 88%, rgba(0, 0, 0, 0) 100%);
 }
 
 /* App window */
@@ -507,8 +524,13 @@ html[lang="en"] .lang-en {
   border-radius: var(--r-window);
   box-shadow: var(--shadow-window);
   transform-origin: 50% 62%;
-  will-change: transform;
   backface-visibility: hidden;
+  contain: layout paint;
+}
+
+/* will-change is only attached while the scroll scene is actually moving. */
+.app-window.is-animating {
+  will-change: transform;
 }
 
 .js .app-window {
@@ -1272,8 +1294,6 @@ html[lang="en"] .lang-en {
   stroke: var(--ink);
   stroke-width: 3.5;
   stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
 }
 
 .strike-layer {
@@ -1284,8 +1304,9 @@ html[lang="en"] .lang-en {
   stroke: var(--ink);
   stroke-width: 4;
   stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
+  transform: scaleX(0);
+  transform-box: fill-box;
+  transform-origin: 0 50%;
 }
 
 #hDen {
@@ -1345,6 +1366,9 @@ html[lang="en"] .lang-en {
 
 .frac-line {
   transition: opacity 0.3s var(--ease);
+  transform: scaleX(0);
+  transform-box: fill-box;
+  transform-origin: 0 50%;
 }
 
 .stem-formula.is-manual-cancel .manual-strike {
@@ -2125,6 +2149,11 @@ html[lang="en"] .lang-en {
   opacity: 1;
   transform: none;
   transition: opacity 0.42s var(--ease), transform 0.62s var(--spring-soft);
+  will-change: transform, opacity;
+}
+
+.js [data-reveal].is-done {
+  will-change: auto;
 }
 
 /* Language crossfade */
@@ -2462,7 +2491,7 @@ html.is-lang-fading body {
   }
 
   .live-line {
-    min-height: 170px;
+    min-height: 196px;
     padding: 24px 0;
   }
 
@@ -2844,7 +2873,7 @@ html.capture-mode .stem-terms li {
 
 html.capture-mode .frac-line,
 html.capture-mode .strike-line {
-  stroke-dashoffset: 0 !important;
+  transform: scaleX(1) !important;
 }
 
 html.capture-mode #hDen {
@@ -2872,6 +2901,36 @@ html.capture-mode [data-reveal] {
   html.capture-mode .app-window {
     width: calc(100% - 32px);
     aspect-ratio: auto;
+  }
+}
+
+/* Mobile GPUs: no live backdrop blur on the sticky header / caption cards,
+   and no large-radius live box-shadow on the scroll-transformed hero window.
+   Static translucent fills + a pre-rendered radial glow keep the look close. */
+@media (max-width: 820px), (hover: none) and (pointer: coarse) {
+  .site-header {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.94);
+    transition: none;
+  }
+
+  .site-header.is-scrolled {
+    background: rgba(255, 255, 255, 0.97);
+  }
+
+  .app-window.has-shot .app-caption {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.96);
+  }
+
+  .app-window {
+    box-shadow: none;
+  }
+
+  .hero-window-stage::before {
+    display: block;
   }
 }
 
@@ -2940,7 +2999,7 @@ html.capture-mode [data-reveal] {
 
   .frac-line,
   .strike-line {
-    stroke-dashoffset: 0 !important;
+    transform: scaleX(1) !important;
   }
 
   #hDen {
@@ -2955,6 +3014,7 @@ html.capture-mode [data-reveal] {
   .js [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
+    will-change: auto !important;
   }
 
   .js .hero-intro {
