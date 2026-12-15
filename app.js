@@ -3,6 +3,8 @@
 
   var reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   var reduceMotion = reduceQuery.matches;
+  var mobileHeroQuery = window.matchMedia('(max-width: 820px), (hover: none) and (pointer: coarse)');
+  var isMobileHero = mobileHeroQuery.matches;
   var params = new URLSearchParams(window.location.search);
   var isCapture = params.get('capture') === '1';
   if (isCapture) document.documentElement.classList.add('capture-mode');
@@ -572,6 +574,9 @@
   var heroFrame = 0;
   var heroMoving = false;
   var heroTransformLast = '';
+  var heroEntered = false;
+  var heroEntranceTimer = 0;
+  var lastWaveAt = -1e9;
   var waveOut = [];
   var layoutDirty = true;
 
@@ -847,7 +852,11 @@
     }
     var t = (now - heroTimelineStart) / 1000;
     updateHeroTimeline(t);
-    smoothWave(t);
+    /* Phones: waveform bars refresh at 30fps instead of every frame. */
+    if (!isMobileHero || now - lastWaveAt >= 32) {
+      lastWaveAt = now;
+      smoothWave(t);
+    }
     if (t >= heroTimeline.end) {
       heroTimelineRunning = false;
       heroTimelineDone = true;
@@ -936,6 +945,52 @@
       });
   }
 
+  function enterHeroWindow() {
+    if (!heroWindow || !isMobileHero) return;
+    if (reduceMotion || isCapture) {
+      heroEntered = true;
+      heroWindow.classList.add('is-entered', 'is-entrance-done');
+      return;
+    }
+    if (!heroEntered) {
+      heroEntered = true;
+      heroWindow.classList.add('is-entered');
+      if (heroEntranceTimer) window.clearTimeout(heroEntranceTimer);
+      heroEntranceTimer = window.setTimeout(function () {
+        heroEntranceTimer = 0;
+        heroWindow.classList.add('is-entrance-done');
+      }, 520);
+    }
+    startHeroTimeline();
+  }
+
+  /* Phones never use the scroll-following transform; desktop keeps it. */
+  function applyHeroMode() {
+    isMobileHero = mobileHeroQuery.matches;
+    if (!heroWindow) return;
+    if (isMobileHero) {
+      heroMoving = false;
+      heroWindow.classList.remove('is-animating');
+      if (heroWindow.style.transform) heroWindow.style.transform = '';
+      heroTransformLast = '';
+      if (heroVisible) {
+        enterHeroWindow();
+      } else if (reduceMotion || isCapture) {
+        heroEntered = true;
+        heroWindow.classList.add('is-entered', 'is-entrance-done');
+      }
+    } else {
+      heroEntered = false;
+      if (heroEntranceTimer) {
+        window.clearTimeout(heroEntranceTimer);
+        heroEntranceTimer = 0;
+      }
+      heroWindow.classList.remove('is-entered', 'is-entrance-done');
+    }
+    layoutDirty = true;
+    requestUpdate();
+  }
+
   initHeroShot();
   loadWaveform();
   renderClock(true);
@@ -946,14 +1001,23 @@
       var heroObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           heroVisible = entry.isIntersecting;
+          if (isMobileHero && entry.isIntersecting) enterHeroWindow();
           syncHeroActivity();
         });
       }, { threshold: 0 });
       heroObserver.observe(heroWindow);
     } else {
       heroVisible = true;
+      if (isMobileHero) enterHeroWindow();
       syncHeroActivity();
     }
+  }
+
+  applyHeroMode();
+  if (mobileHeroQuery.addEventListener) {
+    mobileHeroQuery.addEventListener('change', applyHeroMode);
+  } else if (mobileHeroQuery.addListener) {
+    mobileHeroQuery.addListener(applyHeroMode);
   }
 
   document.addEventListener('visibilitychange', syncHeroActivity);
@@ -1001,6 +1065,8 @@
 
   function updateHero(heroRect, viewportH) {
     if (!heroScroll || !heroSticky || !heroWindow) return;
+    /* Phones: no scroll-following transform writes at all. */
+    if (isMobileHero) return;
     if (reduceMotion || isCapture) return;
     if (!heroRect || !metrics.heroTotal || metrics.heroTotal <= 0) return;
 
@@ -1659,6 +1725,14 @@
       fillLiveFinal();
       fillLaptopFinal();
       setStemFinal();
+      if (isMobileHero && heroWindow) {
+        heroEntered = true;
+        if (heroEntranceTimer) {
+          window.clearTimeout(heroEntranceTimer);
+          heroEntranceTimer = 0;
+        }
+        heroWindow.classList.add('is-entered', 'is-entrance-done');
+      }
       if (heroWindow) {
         heroWindow.style.transform = '';
         heroWindow.classList.remove('is-animating');

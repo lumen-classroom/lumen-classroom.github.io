@@ -2836,6 +2836,7 @@ html.capture-mode .app-window {
   width: min(var(--container), calc(100% - 64px));
   aspect-ratio: 1.9 / 1;
   transform: none !important;
+  opacity: 1 !important;
 }
 
 html.capture-mode .hero-intro {
@@ -2932,6 +2933,40 @@ html.capture-mode [data-reveal] {
   .hero-window-stage::before {
     display: block;
   }
+
+  /* Phones: the hero is a normal flow block. No sticky scroll scene, no
+     scroll-following 3D tilt/scale (iOS re-rasterizes big text layers when
+     they are scaled/3D-transformed). The window plays a one-shot fade + rise
+     when it enters the viewport; transform/opacity only. */
+  .hero-scroll {
+    height: auto;
+  }
+
+  .hero-sticky {
+    position: static;
+    height: auto;
+    padding: 64px 0 96px;
+  }
+
+  .hero-window-stage {
+    margin-top: 36px;
+  }
+
+  .js .app-window {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  .js .app-window.is-entered {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+    will-change: transform, opacity;
+  }
+
+  .js .app-window.is-entered.is-entrance-done {
+    will-change: auto;
+  }
 }
 
 /* Reduced motion: show final state, no scroll scenes */
@@ -2960,6 +2995,7 @@ html.capture-mode [data-reveal] {
 
   .js .app-window {
     transform: none !important;
+    opacity: 1 !important;
     width: min(var(--container), calc(100% - 64px));
     aspect-ratio: 1.9 / 1;
   }
