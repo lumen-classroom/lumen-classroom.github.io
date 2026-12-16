@@ -125,6 +125,9 @@
       'notFound.inaudible': '[inaudible]',
       'notFound.cta': '回到首页',
 
+      'footer.legal': '法律信息',
+      'footer.privacy': '隐私政策',
+      'footer.terms': '使用条款',
       'footer.note': '* 目前支持英文课，其他语言将在后续推出。',
 
       'download.title': '下载 Lumen',
@@ -238,6 +241,9 @@
       'notFound.inaudible': '[inaudible]',
       'notFound.cta': 'Back to home',
 
+      'footer.legal': 'Legal',
+      'footer.privacy': 'Privacy',
+      'footer.terms': 'Terms',
       'footer.note': '* English lectures supported now. More languages coming soon.',
 
       'download.title': 'Download Lumen',
