@@ -602,11 +602,18 @@
     siteHeader.classList.toggle('is-scrolled', scrolled);
   }
 
-  /* Reveal: one shared observer, short sibling stagger, GPU-only entrance. */
+  /* Reveal: light entrance that starts before the element reaches the viewport,
+     with a scroll fallback so fast jumps never leave content hidden. */
   var revealEls = $$('[data-reveal]');
-  var REVEAL_DURATION_MS = 560;
-  var REVEAL_STAGGER_MS = 60;
-  var REVEAL_MAX_STAGGER = 3;
+  var revealItems = revealEls.map(function (el) {
+    return { el: el, top: 0 };
+  });
+  var REVEAL_DURATION_MS = 360;
+  var REVEAL_STAGGER_MS = 35;
+  var REVEAL_MAX_STAGGER = 2;
+  var REVEAL_SHIFT_PX = 12;
+  var REVEAL_PRETRIGGER_PX = 180;
+  var REVEAL_FALLBACK_PX = 120;
   var revealObserver = null;
 
   function revealDelay(el) {
@@ -634,6 +641,26 @@
     }, REVEAL_DURATION_MS + delay + 120);
   }
 
+  function revealFallback(viewportH, scrollY) {
+    if (!revealItems.length) return;
+    var limit = viewportH + REVEAL_FALLBACK_PX;
+    for (var i = 0; i < revealItems.length; i += 1) {
+      var item = revealItems[i];
+      var el = item.el;
+      if (!el || el.classList.contains('is-in')) continue;
+      var top = item.top - scrollY;
+      if (top >= limit) continue;
+      if (revealObserver) revealObserver.unobserve(el);
+      if (top < viewportH - 20) {
+        /* Already in or above the viewport (fast jump): show it at once. */
+        el.style.removeProperty('--reveal-delay');
+        el.classList.add('is-in', 'is-done');
+      } else {
+        revealEl(el);
+      }
+    }
+  }
+
   function revealAll() {
     if (revealObserver) {
       revealObserver.disconnect();
@@ -656,7 +683,7 @@
         revealObserver.unobserve(entry.target);
         revealEl(entry.target);
       });
-    }, { threshold: 0.01, rootMargin: '0px 0px -8% 0px' });
+    }, { threshold: 0, rootMargin: '0px 0px ' + REVEAL_PRETRIGGER_PX + 'px 0px' });
 
     revealEls.forEach(function (el) {
       revealObserver.observe(el);
@@ -1779,12 +1806,15 @@
     }
     setHitState(interactive);
 
-    var revealed = p > 0.7;
+    /* Reveal the term list as the STEM stage enters the viewport, not at 70% of
+       the pinned scroll. The list already sits in view; keeping it hidden left a
+       blank area under the formula. */
+    var revealed = stemRect.top <= viewportH + REVEAL_PRETRIGGER_PX;
     if (stemTermsList && revealed !== stemState.revealed) {
       stemState.revealed = revealed;
       stemTermsList.classList.toggle('is-revealed', revealed);
     }
-    var termFlags = [p > 0.72, p > 0.78, p > 0.84];
+    var termFlags = [revealed, revealed, revealed];
     for (var ti = 0; ti < 3; ti += 1) {
       if (stemTerms[ti] && termFlags[ti] !== stemState.terms[ti]) {
         stemState.terms[ti] = termFlags[ti];
@@ -1874,6 +1904,13 @@
       metrics.stemHeight = stemBox.height;
       metrics.stemTotal = stem.offsetHeight - stemSticky.offsetHeight;
     }
+    for (var ri = 0; ri < revealItems.length; ri += 1) {
+      var revealItem = revealItems[ri];
+      var revealNode = revealItem.el;
+      if (!revealNode) continue;
+      revealItem.top = revealNode.getBoundingClientRect().top + window.scrollY;
+      if (!revealNode.classList.contains('is-in')) revealItem.top -= REVEAL_SHIFT_PX;
+    }
     layoutDirty = false;
   }
 
@@ -1893,6 +1930,7 @@
     applyHeader(scrollY > 4);
     updateHero(heroRect, viewportH);
     updateStem(stemRect, viewportH);
+    if (revealObserver) revealFallback(viewportH, scrollY);
   }
 
   function requestUpdate() {

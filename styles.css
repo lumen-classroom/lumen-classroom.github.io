@@ -1448,7 +1448,7 @@ html[lang="en"] .lang-en {
   width: min(560px, 100%);
   margin-top: 4px;
   border-top: 1px solid var(--line);
-  transition: opacity 0.3s var(--ease);
+  transition: opacity 0.36s var(--reveal-ease);
 }
 
 .js .stem-terms {
@@ -1466,12 +1466,20 @@ html[lang="en"] .lang-en {
   gap: 20px;
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
-  transition: opacity 0.5s var(--reveal-ease), transform 0.5s var(--reveal-ease);
+  transition: opacity 0.36s var(--reveal-ease), transform 0.36s var(--reveal-ease);
+}
+
+.stem-terms li:nth-child(2) {
+  transition-delay: 35ms;
+}
+
+.stem-terms li:nth-child(3) {
+  transition-delay: 70ms;
 }
 
 .js .stem-terms li {
   opacity: 0;
-  transform: translate3d(0, 16px, 0);
+  transform: translate3d(0, 12px, 0);
 }
 
 .js .stem-terms li.is-in {
@@ -2307,12 +2315,22 @@ html[lang="en"] .lang-en {
   color: var(--muted);
 }
 
-/* Reveal: one-shot GPU-only translate/opacity entrance. */
+/* Reveal: light, fast GPU-only entrance triggered near the viewport bottom. */
 .js [data-reveal] {
-  opacity: 0;
-  transform: translate3d(0, 20px, 0);
-  transition: opacity 0.56s var(--reveal-ease), transform 0.56s var(--reveal-ease);
+  opacity: var(--reveal-start-opacity, 0);
+  transform: translate3d(0, 12px, 0);
+  transition: opacity 0.36s var(--reveal-ease), transform 0.36s var(--reveal-ease);
   transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* Large blocks keep a visible floor so they never read as a blank screen. */
+.js .live-panel[data-reveal],
+.js .laptop-wrap[data-reveal],
+.js .glow-grid[data-reveal],
+.js .report-card[data-reveal],
+.js .faq-list[data-reveal],
+.js .closing-inner[data-reveal] {
+  --reveal-start-opacity: 0.45;
 }
 
 .js [data-reveal].is-in {
