@@ -602,20 +602,45 @@
     siteHeader.classList.toggle('is-scrolled', scrolled);
   }
 
-  /* Reveal */
+  /* Reveal: one shared observer, short sibling stagger, GPU-only entrance. */
   var revealEls = $$('[data-reveal]');
+  var REVEAL_DURATION_MS = 560;
+  var REVEAL_STAGGER_MS = 60;
+  var REVEAL_MAX_STAGGER = 3;
+  var revealObserver = null;
+
+  function revealDelay(el) {
+    var index = 0;
+    var sibling = el.previousElementSibling;
+    while (sibling) {
+      if (sibling.hasAttribute && sibling.hasAttribute('data-reveal')) index += 1;
+      sibling = sibling.previousElementSibling;
+    }
+    return Math.min(index, REVEAL_MAX_STAGGER) * REVEAL_STAGGER_MS;
+  }
 
   function revealEl(el) {
     if (el.classList.contains('is-in')) return;
+    var delay = revealDelay(el);
+    if (delay > 0) {
+      el.style.setProperty('--reveal-delay', delay + 'ms');
+    } else {
+      el.style.removeProperty('--reveal-delay');
+    }
     el.classList.add('is-in');
-    /* Drop will-change once the one-shot transition has finished. */
+    /* Release will-change and the transform layer after the one-shot transition. */
     window.setTimeout(function () {
       el.classList.add('is-done');
-    }, 720);
+    }, REVEAL_DURATION_MS + delay + 120);
   }
 
   function revealAll() {
+    if (revealObserver) {
+      revealObserver.disconnect();
+      revealObserver = null;
+    }
     revealEls.forEach(function (el) {
+      el.style.removeProperty('--reveal-delay');
       el.classList.add('is-in');
       el.classList.add('is-done');
     });
@@ -624,13 +649,14 @@
   if (reduceMotion || isCapture || !('IntersectionObserver' in window)) {
     revealAll();
   } else {
-    var revealObserver = new IntersectionObserver(function (entries) {
+    revealObserver = new IntersectionObserver(function (entries) {
+      if (!revealObserver) return;
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         revealObserver.unobserve(entry.target);
         revealEl(entry.target);
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    }, { threshold: 0.01, rootMargin: '0px 0px -8% 0px' });
 
     revealEls.forEach(function (el) {
       revealObserver.observe(el);
@@ -1521,6 +1547,7 @@
   var stemTermsList = document.getElementById('stemTerms');
   var stemTerms = $$('#stemTerms li');
   var manualCancelled = false;
+  var manualCancelTimer = 0;
 
   function setSvgLine(line, x1, x2, y) {
     if (!line) return;
@@ -1636,8 +1663,13 @@
     if (!stemFormula.classList.contains('is-interactive')) return;
     manualCancelled = true;
     stemInteractive = false;
-    stemFormula.classList.add('is-manual-cancel');
+    stemFormula.classList.add('is-manual-cancel', 'is-manual-animating');
     stemFormula.classList.remove('is-interactive');
+    if (manualCancelTimer) window.clearTimeout(manualCancelTimer);
+    manualCancelTimer = window.setTimeout(function () {
+      manualCancelTimer = 0;
+      if (stemFormula) stemFormula.classList.remove('is-manual-animating');
+    }, 950);
     setHitState(false);
     if (hNumHint) hNumHint.classList.remove('is-on');
     if (hDenHint) hDenHint.classList.remove('is-on');
@@ -1647,7 +1679,11 @@
     if (!manualCancelled) return;
     manualCancelled = false;
     stemInteractive = false;
-    if (stemFormula) stemFormula.classList.remove('is-manual-cancel', 'is-interactive');
+    if (manualCancelTimer) {
+      window.clearTimeout(manualCancelTimer);
+      manualCancelTimer = 0;
+    }
+    if (stemFormula) stemFormula.classList.remove('is-manual-cancel', 'is-interactive', 'is-manual-animating');
     setHitState(false);
   }
 
@@ -1811,29 +1847,47 @@
   });
 
   /* Scroll loop: a single rAF-throttled handler, at most one update per frame.
-     Layout reads happen first; every DOM write happens afterwards. */
+     All layout reads happen only after a layout change; every DOM write happens
+     afterwards, so scrolling never interleaves getBoundingClientRect with writes. */
   var ticking = false;
-  var metrics = { navH: 52, heroTotal: 0, stemTotal: 0 };
+  var metrics = {
+    navH: 52,
+    heroTop: 0,
+    heroHeight: 0,
+    heroTotal: 0,
+    stemTop: 0,
+    stemHeight: 0,
+    stemTotal: 0
+  };
 
   function measureMetrics() {
     metrics.navH = siteHeader ? siteHeader.offsetHeight : 52;
     if (heroScroll && heroSticky) {
+      var heroBox = heroScroll.getBoundingClientRect();
+      metrics.heroTop = heroBox.top + window.scrollY;
+      metrics.heroHeight = heroBox.height;
       metrics.heroTotal = heroScroll.offsetHeight - heroSticky.offsetHeight;
     }
     if (stem && stemSticky) {
+      var stemBox = stem.getBoundingClientRect();
+      metrics.stemTop = stemBox.top + window.scrollY;
+      metrics.stemHeight = stemBox.height;
       metrics.stemTotal = stem.offsetHeight - stemSticky.offsetHeight;
     }
     layoutDirty = false;
   }
 
   function updateAll() {
+    /* READ phase: cached document offsets, no per-frame layout query. */
+    if (layoutDirty) measureMetrics();
     var viewportH = window.innerHeight;
     var scrollY = window.scrollY;
-
-    /* READ phase */
-    if (layoutDirty) measureMetrics();
-    var heroRect = heroScroll ? heroScroll.getBoundingClientRect() : null;
-    var stemRect = stem ? stem.getBoundingClientRect() : null;
+    var heroRect = heroScroll
+      ? { top: metrics.heroTop - scrollY, bottom: metrics.heroTop + metrics.heroHeight - scrollY }
+      : null;
+    var stemRect = stem
+      ? { top: metrics.stemTop - scrollY, bottom: metrics.stemTop + metrics.stemHeight - scrollY }
+      : null;
 
     /* WRITE phase */
     applyHeader(scrollY > 4);
