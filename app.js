@@ -24,13 +24,13 @@
   var dict = {
     zh: {
       'meta.titleHome': 'Lumen：听懂每一堂外语课',
-      'meta.descHome': 'Lumen 是免费的本机离线课堂助手：上外语课时实时出英文原文字幕和中文翻译，还能问 Glow；课后报告测试中，即将开放。支持 Apple Silicon Mac 和 Windows。录音只在本机处理。',
+      'meta.descHome': 'Lumen 是免费的本机离线课堂助手：实时英文字幕与中文翻译；Glow 直接读课堂双语字幕，不用复制粘贴，在本机一键总结重点、生成术语表、出 3 道小测、讲透标星难点并回跳原字幕。课后报告测试中，即将开放。支持 Apple Silicon Mac 和 Windows（Windows 界面目前仅支持简体中文）；iOS（iPhone）版即将开放。录音只在本机处理。',
       'meta.ogTitleHome': 'Lumen：听懂每一堂外语课。',
-      'meta.ogDescHome': '实时英文字幕、中文翻译和 Glow，全部在你的电脑上完成；课后报告测试中，即将开放。支持 Apple Silicon Mac 和 Windows。',
+      'meta.ogDescHome': '实时英文字幕、中文翻译和 Glow 课后学习，全部在你的电脑上完成：直接读课堂双语字幕，不用复制粘贴，一键总结重点、出 3 道小测、讲透标星难点并回跳原字幕。课后报告测试中，即将开放。支持 Apple Silicon Mac 和 Windows（Windows 界面目前仅支持简体中文）；iOS（iPhone）版即将开放。',
       'meta.titleDownload': '下载 Lumen：Mac 与 Windows',
-      'meta.descDownload': '免费下载 Lumen。Mac 版支持 Apple Silicon，Windows 版支持 Windows 10 或 11。下载后直接开始上课。',
+      'meta.descDownload': '免费下载 Lumen。Mac 版支持 Apple Silicon；Windows 版支持 Windows 10 或 11，界面目前仅支持简体中文。iOS（iPhone）版即将开放。下载后直接开始上课。',
       'meta.ogTitleDownload': '下载 Lumen',
-      'meta.ogDescDownload': '免费。下载后直接开始上课。Mac 版支持 Apple Silicon，Windows 版支持 Windows 10 或 11。',
+      'meta.ogDescDownload': '免费。下载后直接开始上课。Mac 版支持 Apple Silicon；Windows 版支持 Windows 10 或 11，界面目前仅支持简体中文。iOS（iPhone）版即将开放。',
       'meta.title404': '这一页老师没讲。 | Lumen',
       'meta.desc404': '这一页不在课程里。回到 Lumen 首页，继续听下一堂课。',
       'meta.ogTitle404': '这一页老师没讲。 | Lumen',
@@ -92,6 +92,20 @@
       'privacy.sub': '录音、字幕和翻译都在本机处理和保存，不联网也能上课。',
       'privacy.screenFoot': '正在接收声音 · 本机识别',
 
+      'glow.eyebrow': 'Glow 课后学习',
+      'glow.title': '它长在课堂字幕里，点一下就能复盘整堂课。',
+      'glow.sub': 'Glow 不是普通的聊天工具。它直接读这堂课的双语字幕，不用复制粘贴，全部在本机运行；点一下就能复盘整堂课。',
+      'glow.c1.title': '一键学习快捷操作',
+      'glow.c1.body': '总结重点、提炼专业术语表、大白话讲难点，点一下就好。',
+      'glow.c2.title': '课后 3 道互动小测',
+      'glow.c2.body': '基于本节课字幕自动出 3 道题，点选即看对错与解析。',
+      'glow.c3.title': '上课标星 → 课后一键讲透',
+      'glow.c3.body': '上课时对没听懂的句子点一下星标，课后一键只讲你标出的难点。',
+      'glow.c4.title': '时间点回跳原字幕',
+      'glow.c4.body': '回答与小测自带 [mm:ss] 时间标签，点一下直接对照老师当时的英文原文与中文翻译。',
+      'glow.platforms': '以上四项学习能力在 Mac 与 Windows 两端均已支持。',
+      'glow.ios': 'iOS（iPhone）版即将开放。',
+
       'report.srTitle': '课后报告',
       'report.eyebrow': '课后报告',
       'report.cardTitle': '测试中，即将开放',
@@ -101,19 +115,21 @@
       'note1.title': '课后报告',
       'note1.body': '测试中，即将开放。',
       'note2.title': 'Glow',
-      'note2.body': 'Glow：针对这堂课的字幕或讲义回答你的问题。',
+      'note2.body': 'Glow：直接读这堂课的双语字幕，不用复制粘贴，本机运行。',
       'note3.title': '免费',
-      'note3.body': 'Mac 和 Windows 都能用。',
+      'note3.body': 'Mac 和 Windows 都能用；iOS（iPhone）版即将开放。',
 
       'faq.title': '常见问题',
       'faq.q1': '免费吗？',
-      'faq.a1': '目前是免费测试版，下载后即可使用实时字幕、翻译和 Glow；课后报告测试中，即将开放。',
+      'faq.a1': '目前是免费测试版，下载后即可使用实时字幕、翻译和 Glow 课后学习；Glow 直接读课堂双语字幕，不用复制粘贴，在本机运行。课后报告测试中，即将开放。',
       'faq.q2': '要联网吗？',
       'faq.a2': '不需要。识别、翻译和 Glow 都在你的电脑上完成。',
       'faq.q3': '哪些电脑能用？',
-      'faq.a3': 'Mac 需要 Apple Silicon 芯片；Windows 需要 Windows 10 或 11，普通或旧笔记本只靠 CPU 就能用，不需要独立显卡。',
+      'faq.a3': 'Mac 需要 Apple Silicon 芯片；Windows 需要 Windows 10 或 11，普通或旧笔记本只靠 CPU 就能用，不需要独立显卡。Windows 版界面目前仅支持简体中文。iOS（iPhone）版即将开放。',
       'faq.q4': '录音会上传吗？',
       'faq.a4': '不会。录音、字幕和翻译都在你自己的电脑上完成，录音不会离开电脑。',
+      'faq.q5': 'Glow 和普通聊天工具不同在哪？',
+      'faq.a5': 'Glow 直接读这堂课的双语字幕，不用复制粘贴，在本机运行；点一下就能复盘整堂课：总结重点、生成术语表、出 3 道小测、讲透标星难点，还能回跳原字幕。Mac 与 Windows 均已支持。',
 
       'closing.title': '现在就听懂下一堂课。',
       'closing.cta': '免费下载',
@@ -135,18 +151,20 @@
       'download.mac': '下载 Mac 版',
       'download.macReq': '需要 Apple Silicon（M1 及以上）',
       'download.win': '下载 Windows 版',
-      'download.winReq': 'Windows 10 或 11'
+      'download.winReq': 'Windows 10 或 11',
+      'download.winLang': 'Windows 版界面目前仅支持简体中文',
+      'download.ios': 'iOS（iPhone）版即将开放。'
     },
 
     en: {
       'meta.titleHome': 'Lumen: Understand every lecture',
-      'meta.descHome': 'Lumen is a free, on-device classroom companion. Live English captions and Chinese translation during class, and Glow for anything you missed. The post-class report is in testing, coming soon. For Apple Silicon Mac and Windows.',
+      'meta.descHome': "Lumen is a free, on-device classroom companion with live English captions and Chinese translation. Glow reads this lesson's bilingual captions directly, with no copy and paste, and runs on your computer: one-tap study actions, a 3-question quiz, starred explanations and timestamp jumps back to the original captions. The post-class report is in testing, coming soon. For Apple Silicon Mac and Windows (Windows UI is currently Simplified Chinese only); iOS (iPhone) is coming soon.",
       'meta.ogTitleHome': 'Lumen: Understand every lecture in a foreign language.',
-      'meta.ogDescHome': 'Live English captions, Chinese translation and Glow, all on your own computer. The post-class report is in testing, coming soon. For Apple Silicon Mac and Windows.',
+      'meta.ogDescHome': "Live English captions, Chinese translation and Glow, all on your own computer. Glow reads this lesson's bilingual captions directly, with no copy and paste: study actions, a 3-question quiz, starred explanations and timestamp jumps back to the original captions. The post-class report is in testing, coming soon. For Apple Silicon Mac and Windows (Windows UI is currently Simplified Chinese only); iOS (iPhone) is coming soon.",
       'meta.titleDownload': 'Download Lumen: Mac and Windows',
-      'meta.descDownload': 'Download Lumen free. Mac requires Apple Silicon; Windows 10 or 11. Start your next class right away.',
+      'meta.descDownload': 'Download Lumen free. Mac requires Apple Silicon; Windows 10 or 11 (Windows UI is currently Simplified Chinese only). iOS (iPhone) is coming soon. Start your next class right away.',
       'meta.ogTitleDownload': 'Download Lumen',
-      'meta.ogDescDownload': 'Free. Download and start your next class. Mac requires Apple Silicon; Windows 10 or 11.',
+      'meta.ogDescDownload': 'Free. Download and start your next class. Mac requires Apple Silicon; Windows 10 or 11 (Windows UI is currently Simplified Chinese only). iOS (iPhone) is coming soon.',
       'meta.title404': "This page wasn't covered in class. | Lumen",
       'meta.desc404': 'This page is not part of the lecture. Back to the Lumen home page.',
       'meta.ogTitle404': "This page wasn't covered in class. | Lumen",
@@ -208,6 +226,20 @@
       'privacy.sub': 'Audio, captions and translation are processed and saved on this device. Class works with no internet.',
       'privacy.screenFoot': 'Listening · on-device',
 
+      'glow.eyebrow': 'Glow · After-class learning',
+      'glow.title': 'It lives in your class captions. One tap reviews the whole lesson.',
+      'glow.sub': "Glow is not another chat tool. It reads this lesson's bilingual captions directly, with no copy and paste, and runs on your computer. One tap reviews the whole class.",
+      'glow.c1.title': 'One-tap study actions',
+      'glow.c1.body': 'Summarize key points, pull out a glossary of technical terms, or explain hard ideas in plain words.',
+      'glow.c2.title': '3-question interactive quiz',
+      'glow.c2.body': '3 questions generated from this lesson\'s captions. Pick an answer to see instantly if it is right and why.',
+      'glow.c3.title': 'Star in class → explain after class',
+      'glow.c3.body': 'Star any sentence you did not follow during class. After class, tap once to explain only the parts you starred.',
+      'glow.c4.title': 'Jump back to the original caption',
+      'glow.c4.body': "Answers and quiz questions include [mm:ss] time tags. Tap one to compare the teacher's English and the Chinese translation right there.",
+      'glow.platforms': 'All four study features are available on both Mac and Windows.',
+      'glow.ios': 'iOS (iPhone) is coming soon.',
+
       'report.srTitle': 'Post-class report',
       'report.eyebrow': 'Post-class report',
       'report.cardTitle': 'In testing, coming soon',
@@ -217,19 +249,21 @@
       'note1.title': 'Post-class report',
       'note1.body': 'In testing, coming soon.',
       'note2.title': 'Glow',
-      'note2.body': "Glow answers your questions about this lesson's captions or slides.",
+      'note2.body': "Glow reads this lesson's bilingual captions directly, with no copy and paste, and runs on your computer.",
       'note3.title': 'Free',
-      'note3.body': 'Works on Mac and Windows.',
+      'note3.body': 'Works on Mac and Windows; iOS (iPhone) is coming soon.',
 
       'faq.title': 'Questions, answered.',
       'faq.q1': 'Is it free?',
-      'faq.a1': 'Lumen is in free beta. Live captions, translation and Glow are available after download; the post-class report is in testing, coming soon.',
+      'faq.a1': "Lumen is in free beta. Live captions, translation and Glow after-class learning are available after download; Glow reads this lesson's bilingual captions directly, with no copy and paste, and runs on your computer. The post-class report is in testing, coming soon.",
       'faq.q2': 'Does it need internet?',
       'faq.a2': 'No. Recognition, translation and Glow all run on your computer.',
       'faq.q3': 'Which computers work?',
-      'faq.a3': 'Mac needs Apple Silicon. Windows 10 or 11; everyday or older laptops run on CPU only, with no dedicated GPU.',
+      'faq.a3': 'Mac needs Apple Silicon. Windows 10 or 11; everyday or older laptops run on CPU only, with no dedicated GPU. Windows UI is currently Simplified Chinese only. iOS (iPhone) is coming soon.',
       'faq.q4': 'Is my audio uploaded?',
       'faq.a4': 'No. Recording, captions and translation happen on your computer. Audio never leaves it.',
+      'faq.q5': 'How is Glow different from a regular chat tool?',
+      'faq.a5': "Glow reads this lesson's bilingual captions directly, with no copy and paste, and runs on your computer. One tap reviews the whole class: key-point summaries, a terminology glossary, a 3-question quiz, explanations of starred points and jumps back to the original captions. Available on both Mac and Windows.",
 
       'closing.title': 'Follow the next lecture.',
       'closing.cta': 'Download free',
@@ -251,7 +285,143 @@
       'download.mac': 'Download for Mac',
       'download.macReq': 'Requires Apple Silicon (M1 or later)',
       'download.win': 'Download for Windows',
-      'download.winReq': 'Windows 10 or 11'
+      'download.winReq': 'Windows 10 or 11',
+      'download.winLang': 'Windows UI is currently Simplified Chinese only',
+      'download.ios': 'iOS (iPhone) is coming soon.'
+    },
+
+    fr: {
+      'meta.titleHome': 'Lumen : comprendre chaque cours',
+      'meta.descHome': "Lumen est un compagnon de cours gratuit et local : sous-titres anglais en direct et traduction chinoise. Glow lit directement les sous-titres bilingues du cours, sans copier-coller, et fonctionne sur votre ordinateur : synthèse en un clic, 3 questions de quiz, explications des passages étoilés et retour aux sous-titres d'origine par horodatage. Le rapport de cours est en test, bientôt disponible. Pour Mac Apple Silicon et Windows (l'interface Windows est actuellement disponible uniquement en chinois simplifié) ; iOS (iPhone) arrive bientôt.",
+      'meta.ogTitleHome': 'Lumen : comprendre chaque cours en langue étrangère.',
+      'meta.ogDescHome': "Sous-titres anglais en direct, traduction chinoise et Glow, le tout sur votre ordinateur. Glow lit directement les sous-titres bilingues du cours, sans copier-coller : synthèse, quiz, explications des passages étoilés et retour aux sous-titres d'origine. Le rapport de cours est en test, bientôt disponible. Pour Mac Apple Silicon et Windows (interface Windows en chinois simplifié uniquement) ; iOS (iPhone) arrive bientôt.",
+      'meta.titleDownload': 'Télécharger Lumen : Mac et Windows',
+      'meta.descDownload': "Téléchargez Lumen gratuitement. Mac nécessite Apple Silicon ; Windows 10 ou 11 (l'interface Windows est actuellement disponible uniquement en chinois simplifié). iOS (iPhone) arrive bientôt.",
+      'meta.ogTitleDownload': 'Télécharger Lumen',
+      'meta.ogDescDownload': "Gratuit. Téléchargez et commencez votre prochain cours. Mac nécessite Apple Silicon ; Windows 10 ou 11 (interface Windows en chinois simplifié uniquement). iOS (iPhone) arrive bientôt.",
+      'meta.title404': "Cette page n'était pas au programme. | Lumen",
+      'meta.desc404': "Cette page ne fait pas partie du cours. Retournez à l'accueil de Lumen.",
+      'meta.ogTitle404': "Cette page n'était pas au programme. | Lumen",
+      'meta.ogDesc404': "Cette page ne fait pas partie du cours. Retournez à l'accueil de Lumen.",
+
+      'a11y.skip': 'Aller au contenu principal',
+      'a11y.home': 'Accueil Lumen',
+      'a11y.nav': 'Navigation principale',
+      'a11y.navMobile': 'Navigation mobile',
+      'a11y.lang': 'Changer de langue',
+      'a11y.langToEn': "中 / EN, passer à l'anglais",
+      'a11y.langToZh': '中 / EN, passer au chinois',
+      'a11y.menuOpen': 'Ouvrir le menu',
+      'a11y.menuClose': 'Fermer le menu',
+      'a11y.hero': 'Lumen',
+      'a11y.window': "Démonstration de l'interface de cours Lumen",
+      'a11y.liveDemo': 'Démonstration des sous-titres en direct',
+      'a11y.formula': 'Formule dictée convertie en f de x plus h moins f de x, divisé par h',
+      'a11y.offlineDemo': 'Démonstration hors ligne',
+      'a11y.reportDemo': 'Rapport de cours',
+
+      'nav.features': 'Fonctions',
+      'nav.privacy': 'Confidentialité',
+      'nav.faq': 'FAQ',
+      'nav.download': 'Télécharger',
+
+      'hero.tagline': 'Comprendre chaque cours en langue étrangère.',
+
+      'app.local': 'Sur cet ordinateur',
+      'app.home': 'Accueil',
+      'app.all': 'Tous les cours',
+      'app.tutor': 'Glow',
+      'app.recent': 'Cours récents',
+      'app.courseShort': 'Calcul',
+      'app.today': "Aujourd'hui",
+      'app.settings': 'Réglages',
+      'app.feedback': 'Commentaires',
+      'app.course': 'Calcul',
+      'app.live': 'En cours',
+      'app.pause': 'Pause',
+      'app.end': 'Terminer le cours',
+      'app.status': 'Écoute en cours',
+      'app.localEngine': 'Reconnaissance locale',
+      'app.captions': 'Sous-titres du cours',
+      'app.emptyTitle': "À l'écoute du professeur",
+      'app.empty': "Les sous-titres apparaîtront dès qu'il parle.",
+      'app.bottom': "L'audio reste sur cet ordinateur",
+      'app.ask': 'Demander à Glow',
+
+      'live.title': "Une phrase du professeur, une ligne à l'écran.",
+      'live.sub': "L'anglais apparaît mot à mot, suivi de la traduction chinoise.",
+      'live.label': 'Sous-titres en direct',
+      'live.foot': "Les sous-titres sont générés sur cet ordinateur. L'audio reste ici.",
+
+      'stem.title': 'Termes et formules, justes du premier coup.',
+      'stem.sub': 'Les termes mathématiques et techniques dictés, traduits dans leur sens exact.',
+
+      'privacy.title': "Votre voix ne quitte pas l'ordinateur.",
+      'privacy.sub': "L'audio, les sous-titres et la traduction sont traités et enregistrés sur cet appareil. Le cours fonctionne sans Internet.",
+      'privacy.screenFoot': 'Écoute · reconnaissance locale',
+
+      'glow.eyebrow': 'Glow · Apprentissage après le cours',
+      'glow.title': 'Il vit dans les sous-titres du cours. Un clic pour revoir toute la séance.',
+      'glow.sub': "Glow n'est pas un outil de discussion de plus. Il lit directement les sous-titres bilingues de ce cours, sans copier-coller, et fonctionne sur votre ordinateur. Un clic suffit pour revoir toute la séance.",
+      'glow.c1.title': "Actions d'étude en un clic",
+      'glow.c1.body': 'Résumer les points clés, extraire un glossaire des termes techniques ou expliquer les difficultés en mots simples.',
+      'glow.c2.title': 'Quiz interactif de 3 questions',
+      'glow.c2.body': 'Trois questions générées à partir des sous-titres du cours. Choisissez une réponse pour voir immédiatement si elle est juste et pourquoi.',
+      'glow.c3.title': 'Étoile en cours, explication après le cours',
+      'glow.c3.body': "Pendant le cours, touchez une étoile sur une phrase que vous n'avez pas comprise. Après le cours, demandez à Glow d'expliquer uniquement les points que vous avez marqués.",
+      'glow.c4.title': "Retour aux sous-titres d'origine par horodatage",
+      'glow.c4.body': "Les réponses et le quiz portent des repères [mm:ss]. Touchez-en un pour comparer directement l'anglais du professeur et sa traduction chinoise.",
+      'glow.platforms': "Ces quatre fonctions d'étude sont disponibles sur Mac et sur Windows.",
+      'glow.ios': 'La version iOS (iPhone) arrive bientôt.',
+
+      'report.srTitle': 'Rapport de cours',
+      'report.eyebrow': 'Rapport de cours',
+      'report.cardTitle': 'En test, bientôt disponible',
+      'report.cardMeta': 'Il sera proposé dans les détails du cours lors de son ouverture.',
+      'report.state': 'Bientôt disponible',
+
+      'note1.title': 'Rapport de cours',
+      'note1.body': 'En test, bientôt disponible.',
+      'note2.title': 'Glow',
+      'note2.body': "Glow lit directement les sous-titres bilingues de ce cours, sans copier-coller, et fonctionne sur votre ordinateur.",
+      'note3.title': 'Gratuit',
+      'note3.body': 'Fonctionne sur Mac et Windows ; la version iOS (iPhone) arrive bientôt.',
+
+      'faq.title': 'Questions fréquentes',
+      'faq.q1': 'Est-ce gratuit ?',
+      'faq.a1': "Lumen est en bêta gratuite. Après le téléchargement, les sous-titres en direct, la traduction et Glow sont disponibles ; Glow lit directement les sous-titres bilingues du cours, sans copier-coller, et fonctionne localement. Le rapport de cours est en test, bientôt disponible.",
+      'faq.q2': 'Faut-il une connexion Internet ?',
+      'faq.a2': 'Non. La reconnaissance, la traduction et Glow fonctionnent sur votre ordinateur.',
+      'faq.q3': 'Quels ordinateurs sont compatibles ?',
+      'faq.a3': "Mac nécessite une puce Apple Silicon. Windows 10 ou 11 ; les ordinateurs portables ordinaires ou anciens fonctionnent uniquement sur processeur, sans carte graphique dédiée. L'interface Windows est actuellement disponible uniquement en chinois simplifié. La version iOS (iPhone) arrive bientôt.",
+      'faq.q4': 'Mon audio est-il téléversé ?',
+      'faq.a4': "Non. L'enregistrement, les sous-titres et la traduction se font sur votre ordinateur. L'audio ne le quitte jamais.",
+      'faq.q5': 'Quelle est la différence entre Glow et un outil de discussion ordinaire ?',
+      'faq.a5': "Glow vit dans les sous-titres bilingues de ce cours, sans copier-coller, et fonctionne sur votre ordinateur. Un clic suffit pour revoir toute la séance : résumé des points clés, glossaire, 3 questions de quiz, explication des points étoilés et retour aux sous-titres d'origine. Disponible sur Mac et Windows.",
+
+      'closing.title': 'Comprenez le prochain cours.',
+      'closing.cta': 'Télécharger gratuitement',
+
+      'egg.cancelH': 'Annuler h',
+      'egg.dismissedEn': 'Class dismissed.',
+      'egg.dismissedZh': '下课。',
+      'notFound.title': "Cette page n'était pas au programme.",
+      'notFound.inaudible': '[inaudible]',
+      'notFound.cta': "Retour à l'accueil",
+
+      'footer.legal': 'Informations juridiques',
+      'footer.privacy': 'Politique de confidentialité',
+      'footer.terms': "Conditions d'utilisation",
+      'footer.note': "* Cours en anglais disponibles pour le moment. D'autres langues arriveront bientôt.",
+
+      'download.title': 'Télécharger Lumen',
+      'download.sub': 'Gratuit. Téléchargez et commencez votre prochain cours.',
+      'download.mac': 'Télécharger pour Mac',
+      'download.macReq': 'Nécessite une puce Apple Silicon (M1 ou plus récent)',
+      'download.win': 'Télécharger pour Windows',
+      'download.winReq': 'Windows 10 ou 11',
+      'download.winLang': "L'interface Windows est actuellement disponible uniquement en chinois simplifié",
+      'download.ios': 'La version iOS (iPhone) arrive bientôt.'
     }
   };
 
@@ -288,10 +458,10 @@
 
   function preferredLang() {
     var requested = params.get('lang');
-    if (requested === 'en' || requested === 'zh') return requested;
+    if (requested === 'en' || requested === 'zh' || requested === 'fr') return requested;
     try {
       var stored = window.localStorage.getItem('lumen-lang');
-      if (stored === 'en' || stored === 'zh') return stored;
+      if (stored === 'en' || stored === 'zh' || stored === 'fr') return stored;
     } catch (error) {
       return 'zh';
     }
@@ -305,7 +475,7 @@
     layoutDirty = true;
     requestUpdate();
 
-    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : (lang === 'fr' ? 'fr' : 'en');
 
     var pageSuffix = isDownloadPage ? 'Download' : (is404Page ? '404' : 'Home');
     document.title = d['meta.title' + pageSuffix];
@@ -322,7 +492,7 @@
     if (ogDescription) ogDescription.setAttribute('content', d['meta.ogDesc' + pageSuffix]);
     if (twitterTitle) twitterTitle.setAttribute('content', d['meta.ogTitle' + pageSuffix]);
     if (twitterDescription) twitterDescription.setAttribute('content', d['meta.ogDesc' + pageSuffix]);
-    if (ogLocale) ogLocale.setAttribute('content', lang === 'zh' ? 'zh_CN' : 'en_US');
+    if (ogLocale) ogLocale.setAttribute('content', lang === 'zh' ? 'zh_CN' : (lang === 'fr' ? 'fr_FR' : 'en_US'));
 
     $$('[data-i18n]').forEach(function (el) {
       var key = el.getAttribute('data-i18n');

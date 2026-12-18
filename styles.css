@@ -1822,6 +1822,121 @@ html[lang="en"] .lang-en {
   text-wrap: pretty;
 }
 
+/* Glow */
+.glow-section {
+  background: var(--white);
+}
+
+.glow-section .section-head {
+  max-width: 900px;
+}
+
+.glow-eyebrow {
+  margin-bottom: 18px;
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.glow-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  max-width: 1040px;
+  margin: 72px auto 0;
+  overflow: hidden;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+
+.glow-card {
+  min-width: 0;
+  padding: 40px 40px 38px;
+  background: var(--white);
+}
+
+.glow-num {
+  display: block;
+  margin-bottom: 22px;
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.glow-card h3 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.glow-card p {
+  margin-top: 10px;
+  max-width: 30em;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.glow-platforms {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 10px;
+  margin: 32px auto 0;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+}
+
+.glow-platforms-sep {
+  color: var(--line-mid);
+}
+
+@media (max-width: 760px) {
+  .glow-grid {
+    grid-template-columns: 1fr;
+    margin-top: 48px;
+    border-radius: 22px;
+  }
+
+  .glow-card {
+    padding: 28px 24px;
+  }
+
+  .glow-card h3 {
+    font-size: 21px;
+  }
+
+  .glow-card p {
+    font-size: 15px;
+  }
+
+  .glow-platforms {
+    justify-content: flex-start;
+    gap: 4px 8px;
+    margin-top: 24px;
+    text-align: left;
+  }
+}
+
+@media (max-width: 640px) {
+  .glow-num {
+    margin-bottom: 16px;
+  }
+
+  .glow-card h3 {
+    font-size: 19px;
+  }
+}
+
 /* FAQ */
 .faq {
   padding: 144px 0 160px;
@@ -2156,6 +2271,21 @@ html[lang="en"] .lang-en {
   line-height: 1.5;
   color: var(--muted);
   text-wrap: balance;
+}
+
+.download-note {
+  margin-top: 2px;
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+.download-ios-note {
+  margin: 28px auto 0;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--muted);
 }
 
 /* Reveal */

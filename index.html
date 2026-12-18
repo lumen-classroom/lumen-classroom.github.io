@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lumen：听懂每一堂外语课</title>
-  <meta name="description" content="Lumen 是免费的本机离线课堂助手：上外语课时实时出英文原文字幕和中文翻译，还能问 Glow；课后报告测试中，即将开放。支持 Apple Silicon Mac 和 Windows。录音只在本机处理。">
+  <meta name="description" content="Lumen 是免费的本机离线课堂助手：实时英文字幕与中文翻译；Glow 直接读课堂双语字幕，不用复制粘贴，在本机一键总结重点、生成术语表、出 3 道小测、讲透标星难点并回跳原字幕。课后报告测试中，即将开放。支持 Apple Silicon Mac 和 Windows（Windows 界面目前仅支持简体中文）；iOS（iPhone）版即将开放。录音只在本机处理。">
   <meta name="color-scheme" content="light">
   <meta name="format-detection" content="telephone=no">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Lumen">
   <meta property="og:title" content="Lumen：听懂每一堂外语课。">
-  <meta property="og:description" content="实时英文字幕、中文翻译和 Glow，全部在你的电脑上完成；课后报告测试中，即将开放。支持 Apple Silicon Mac 和 Windows。">
+  <meta property="og:description" content="实时英文字幕、中文翻译和 Glow 课后学习，全部在你的电脑上完成：直接读课堂双语字幕，不用复制粘贴，一键总结重点、出 3 道小测、讲透标星难点并回跳原字幕。课后报告测试中，即将开放。支持 Apple Silicon Mac 和 Windows（Windows 界面目前仅支持简体中文）；iOS（iPhone）版即将开放。">
   <meta property="og:image" content="og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -19,7 +19,7 @@
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Lumen：听懂每一堂外语课。">
-  <meta name="twitter:description" content="实时英文字幕、中文翻译和 Glow，全部在你的电脑上完成；课后报告测试中，即将开放。">
+  <meta name="twitter:description" content="实时英文字幕、中文翻译和 Glow 课后学习，全部在你的电脑上完成：直接读课堂双语字幕，不用复制粘贴，一键总结重点、出 3 道小测、讲透标星难点并回跳原字幕。课后报告测试中，即将开放。">
   <meta name="twitter:image" content="og-image.jpg">
   <meta name="twitter:image:alt" content="Lumen 浅色课堂界面">
   <meta name="theme-color" content="#FFFFFF">
@@ -312,6 +312,45 @@
       </div>
     </section>
 
+    <section class="section glow-section" id="glow">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <p class="glow-eyebrow" data-i18n="glow.eyebrow">Glow 课后学习</p>
+          <h2 class="section-title" data-i18n="glow.title">它长在课堂字幕里，点一下就能复盘整堂课。</h2>
+          <p class="section-sub" data-i18n="glow.sub">Glow 不是普通的聊天工具。它直接读这堂课的双语字幕，不用复制粘贴，全部在本机运行；点一下就能复盘整堂课。</p>
+        </div>
+
+        <div class="glow-grid" data-reveal>
+          <article class="glow-card">
+            <span class="glow-num" aria-hidden="true">01</span>
+            <h3 data-i18n="glow.c1.title">一键学习快捷操作</h3>
+            <p data-i18n="glow.c1.body">总结重点、提炼专业术语表、大白话讲难点，点一下就好。</p>
+          </article>
+          <article class="glow-card">
+            <span class="glow-num" aria-hidden="true">02</span>
+            <h3 data-i18n="glow.c2.title">课后 3 道互动小测</h3>
+            <p data-i18n="glow.c2.body">基于本节课字幕自动出 3 道题，点选即看对错与解析。</p>
+          </article>
+          <article class="glow-card">
+            <span class="glow-num" aria-hidden="true">03</span>
+            <h3 data-i18n="glow.c3.title">上课标星 → 课后一键讲透</h3>
+            <p data-i18n="glow.c3.body">上课时对没听懂的句子点一下星标，课后一键只讲你标出的难点。</p>
+          </article>
+          <article class="glow-card">
+            <span class="glow-num" aria-hidden="true">04</span>
+            <h3 data-i18n="glow.c4.title">时间点回跳原字幕</h3>
+            <p data-i18n="glow.c4.body">回答与小测自带 [mm:ss] 时间标签，点一下直接对照老师当时的英文原文与中文翻译。</p>
+          </article>
+        </div>
+
+        <p class="glow-platforms" data-reveal>
+          <span data-i18n="glow.platforms">以上四项学习能力在 Mac 与 Windows 两端均已支持。</span>
+          <span class="glow-platforms-sep" aria-hidden="true">·</span>
+          <span data-i18n="glow.ios">iOS（iPhone）版即将开放。</span>
+        </p>
+      </div>
+    </section>
+
     <section class="section report-section" id="report">
       <div class="wrap">
         <h2 class="sr-only" data-i18n="report.srTitle">课后报告</h2>
@@ -334,11 +373,11 @@
             </div>
             <div class="report-note" data-reveal>
               <h3 data-i18n="note2.title">Glow</h3>
-              <p data-i18n="note2.body">Glow：针对这堂课的字幕或讲义回答你的问题。</p>
+              <p data-i18n="note2.body">Glow：直接读这堂课的双语字幕，不用复制粘贴，本机运行。</p>
             </div>
             <div class="report-note" data-reveal>
               <h3 data-i18n="note3.title">免费</h3>
-              <p data-i18n="note3.body">Mac 和 Windows 都能用。</p>
+              <p data-i18n="note3.body">Mac 和 Windows 都能用；iOS（iPhone）版即将开放。</p>
             </div>
           </div>
         </div>
@@ -357,7 +396,7 @@
               <span data-i18n="faq.q1">免费吗？</span>
               <span class="faq-icon" aria-hidden="true"></span>
             </summary>
-            <div class="faq-panel"><p data-i18n="faq.a1">目前是免费测试版，下载后即可使用实时字幕、翻译和 Glow；课后报告测试中，即将开放。</p></div>
+            <div class="faq-panel"><p data-i18n="faq.a1">目前是免费测试版，下载后即可使用实时字幕、翻译和 Glow 课后学习；Glow 直接读课堂双语字幕，不用复制粘贴，在本机运行。课后报告测试中，即将开放。</p></div>
           </details>
 
           <details class="faq-item">
@@ -373,7 +412,7 @@
               <span data-i18n="faq.q3">哪些电脑能用？</span>
               <span class="faq-icon" aria-hidden="true"></span>
             </summary>
-            <div class="faq-panel"><p data-i18n="faq.a3">Mac 需要 Apple Silicon 芯片；Windows 需要 Windows 10 或 11，普通或旧笔记本只靠 CPU 就能用，不需要独立显卡。</p></div>
+            <div class="faq-panel"><p data-i18n="faq.a3">Mac 需要 Apple Silicon 芯片；Windows 需要 Windows 10 或 11，普通或旧笔记本只靠 CPU 就能用，不需要独立显卡。Windows 版界面目前仅支持简体中文。iOS（iPhone）版即将开放。</p></div>
           </details>
 
           <details class="faq-item">
@@ -382,6 +421,14 @@
               <span class="faq-icon" aria-hidden="true"></span>
             </summary>
             <div class="faq-panel"><p data-i18n="faq.a4">不会。录音、字幕和翻译都在你自己的电脑上完成，录音不会离开电脑。</p></div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span data-i18n="faq.q5">Glow 和普通聊天工具不同在哪？</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-panel"><p data-i18n="faq.a5">Glow 直接读这堂课的双语字幕，不用复制粘贴，在本机运行；点一下就能复盘整堂课：总结重点、生成术语表、出 3 道小测、讲透标星难点，还能回跳原字幕。Mac 与 Windows 均已支持。</p></div>
           </details>
         </div>
       </div>
