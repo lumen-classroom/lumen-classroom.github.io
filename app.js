@@ -602,63 +602,83 @@
     siteHeader.classList.toggle('is-scrolled', scrolled);
   }
 
-  /* Reveal: modern browsers use CSS scroll-driven view() timelines.
-     Older browsers get a single rAF scroll-progress update; no observers,
-     timers, or one-shot class toggles. */
-  var scrollRevealEls = $$('[data-reveal]');
-  var scrollRevealItems = scrollRevealEls.map(function (el) {
-    return { el: el, top: 0, last: -1 };
+  /* Apple StaggeredFadeIn: one observer at the 85vh line, normal timed
+     stagger playback per group. A cached scroll check catches groups skipped
+     by fast jumps, without ever hard-cutting an item to its final state. */
+  var staggerRecords = $$('[data-stagger-group]').map(function (group) {
+    return {
+      group: group,
+      items: $$('[data-stagger-item]', group),
+      top: 0,
+      triggered: false,
+      timer: 0
+    };
   });
-  var SCROLL_REVEAL_SHIFT_PX = 28;
-  var SCROLL_REVEAL_RATIO = 0.28;
-  var SCROLL_REVEAL_RANGE = 260;
-  var hasScrollTimeline = false;
-  try {
-    hasScrollTimeline = !!(window.CSS && window.CSS.supports && window.CSS.supports('animation-timeline: view()'));
-  } catch (error) {
-    hasScrollTimeline = false;
-  }
-  var scrollRevealActive = !hasScrollTimeline && !reduceMotion && !isCapture;
+  var staggerObserver = null;
+  var STAGGER_STEP = 0.15;
+  var STAGGER_FAQ_STEP = 0.08;
+  var STAGGER_SETTLE_MS = 950;
 
-  function documentTop(el) {
-    var top = 0;
-    var node = el;
-    while (node) {
-      top += node.offsetTop || 0;
-      node = node.offsetParent;
+  function triggerStagger(record) {
+    if (!record || record.triggered) return;
+    record.triggered = true;
+    if (staggerObserver) staggerObserver.unobserve(record.group);
+    var group = record.group;
+    var items = record.items;
+    if (!items.length) return;
+    var step = group.classList.contains('faq-list') && items.length > 4 ? STAGGER_FAQ_STEP : STAGGER_STEP;
+    group.classList.add('staggered-start', 'is-in');
+    for (var i = 0; i < items.length; i += 1) {
+      var item = items[i];
+      var delay = Math.round(i * step * 1000) / 1000;
+      item.style.setProperty('--stagger-delay', delay + 's');
+      item.classList.add('is-in');
     }
-    return top;
+    var totalMs = Math.round((items.length - 1) * step * 1000 + STAGGER_SETTLE_MS);
+    record.timer = window.setTimeout(function () {
+      record.timer = 0;
+      group.classList.remove('staggered-start');
+    }, totalMs);
   }
 
-  function applyScrollReveal(viewportH, scrollY) {
-    if (!scrollRevealActive || !scrollRevealItems.length) return;
-    var range = Math.min(viewportH * SCROLL_REVEAL_RATIO, SCROLL_REVEAL_RANGE);
-    if (range <= 0) return;
-    for (var i = 0; i < scrollRevealItems.length; i += 1) {
-      var item = scrollRevealItems[i];
-      var el = item.el;
-      if (!el) continue;
-      var top = item.top - scrollY;
-      var p = smoothstep(0, 1, (viewportH - top) / range);
-      if (p === item.last) continue;
-      item.last = p;
-      var offset = ((1 - p) * SCROLL_REVEAL_SHIFT_PX).toFixed(2);
-      el.style.opacity = p.toFixed(3);
-      el.style.transform = 'translate3d(0, ' + offset + 'px, 0)';
-      el.style.willChange = p > 0 && p < 1 ? 'transform, opacity' : '';
-    }
-  }
-
-  function resetScrollReveal() {
-    for (var i = 0; i < scrollRevealItems.length; i += 1) {
-      var item = scrollRevealItems[i];
-      var el = item.el;
-      if (el) {
-        el.style.opacity = '';
-        el.style.transform = '';
-        el.style.willChange = '';
+  function showAllStagger() {
+    for (var i = 0; i < staggerRecords.length; i += 1) {
+      var record = staggerRecords[i];
+      if (record.timer) {
+        window.clearTimeout(record.timer);
+        record.timer = 0;
       }
-      item.last = -1;
+      record.triggered = true;
+      if (staggerObserver) staggerObserver.unobserve(record.group);
+      record.group.classList.remove('staggered-start');
+      record.group.classList.add('is-in');
+      for (var j = 0; j < record.items.length; j += 1) {
+        record.items[j].style.removeProperty('--stagger-delay');
+        record.items[j].classList.add('is-in');
+      }
+    }
+    if (staggerObserver) {
+      staggerObserver.disconnect();
+      staggerObserver = null;
+    }
+  }
+
+  if (reduceMotion || isCapture || !('IntersectionObserver' in window)) {
+    showAllStagger();
+  } else if (staggerRecords.length) {
+    staggerObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        for (var i = 0; i < staggerRecords.length; i += 1) {
+          if (staggerRecords[i].group === entry.target) {
+            triggerStagger(staggerRecords[i]);
+            break;
+          }
+        }
+      });
+    }, { threshold: 0, rootMargin: '0px 0px -15% 0px' });
+    for (var si = 0; si < staggerRecords.length; si += 1) {
+      staggerObserver.observe(staggerRecords[si].group);
     }
   }
 
@@ -1543,8 +1563,6 @@
   var hDenHint = document.getElementById('hDenHint');
   var hNumHit = document.getElementById('hNumHit');
   var hDenHit = document.getElementById('hDenHit');
-  var stemTermsList = document.getElementById('stemTerms');
-  var stemTerms = $$('#stemTerms li');
   var manualCancelled = false;
   var manualCancelTimer = 0;
 
@@ -1656,48 +1674,6 @@
     el.style.transform = 'scaleX(' + next + ')';
   }
 
-  function stemTranslateY(el, key, pixels) {
-    if (!el) return;
-    var next = 'translate3d(0, ' + pixels.toFixed(2) + 'px, 0)';
-    if (stemCache[key] === next) return;
-    stemCache[key] = next;
-    el.style.transform = next;
-  }
-
-  function resetStemTerms() {
-    for (var i = 0; i < stemTerms.length; i += 1) {
-      var term = stemTerms[i];
-      if (!term) continue;
-      term.style.opacity = '';
-      term.style.transform = '';
-      delete stemCache['termO' + i];
-      delete stemCache['termT' + i];
-    }
-  }
-
-  function updateStemTerms(stemRect, viewportH) {
-    if (!stemTerms.length || !metrics.stemStickyHeight) return;
-    /* Sticky stage top: follows the section before pinning, then stays at navH,
-       then leaves with the section end. Drive each term from its own entry progress. */
-    var stageTop = Math.min(
-      Math.max(stemRect.top, metrics.navH),
-      stemRect.bottom - metrics.stemStickyHeight
-    );
-    var termsTop = stageTop + metrics.stemTermsOffset;
-    var range = Math.min(viewportH * 0.28, 260);
-    if (range <= 0) return;
-    var q = smoothstep(0, 1, (viewportH - termsTop) / range);
-    var stagger = 0.12;
-    var span = 0.72;
-    for (var ti = 0; ti < stemTerms.length; ti += 1) {
-      var term = stemTerms[ti];
-      if (!term) continue;
-      var local = smoothstep(0, 1, (q - ti * stagger) / span);
-      stemOpacity(term, 'termO' + ti, local);
-      stemTranslateY(term, 'termT' + ti, (1 - local) * 12);
-    }
-  }
-
   function cancelHManually() {
     if (!stemFormula || manualCancelled) return;
     if (!stemFormula.classList.contains('is-interactive')) return;
@@ -1768,7 +1744,6 @@
     stemScale(strikeDen, 'strikeDen', 1);
     stemOpacity(hNum, 'hNum', 0.18);
     stemOpacity(hSimple, 'hSimple', 0.18);
-    resetStemTerms();
     if (stemFormula) stemFormula.classList.remove('is-interactive');
     stemInteractive = false;
     setHitState(false);
@@ -1814,7 +1789,6 @@
     }
     setHitState(interactive);
 
-    updateStemTerms(stemRect, viewportH);
   }
 
   /* FAQ */
@@ -1881,9 +1855,7 @@
     heroTotal: 0,
     stemTop: 0,
     stemHeight: 0,
-    stemTotal: 0,
-    stemStickyHeight: 0,
-    stemTermsOffset: 0
+    stemTotal: 0
   };
 
   function measureMetrics() {
@@ -1900,15 +1872,11 @@
       metrics.stemTop = stemBox.top + window.scrollY;
       metrics.stemHeight = stemBox.height;
       metrics.stemTotal = stem.offsetHeight - stemSticky.offsetHeight;
-      metrics.stemStickyHeight = stickyBox.height;
-      if (stemTermsList) {
-        metrics.stemTermsOffset = stemTermsList.getBoundingClientRect().top - stickyBox.top;
-      }
     }
-    if (scrollRevealActive) {
-      for (var ri = 0; ri < scrollRevealItems.length; ri += 1) {
-        var revealItem = scrollRevealItems[ri];
-        if (revealItem.el) revealItem.top = documentTop(revealItem.el);
+    if (staggerObserver) {
+      for (var gi = 0; gi < staggerRecords.length; gi += 1) {
+        var staggerRecord = staggerRecords[gi];
+        staggerRecord.top = staggerRecord.group.getBoundingClientRect().top + window.scrollY;
       }
     }
     layoutDirty = false;
@@ -1930,7 +1898,15 @@
     applyHeader(scrollY > 4);
     updateHero(heroRect, viewportH);
     updateStem(stemRect, viewportH);
-    applyScrollReveal(viewportH, scrollY);
+    if (staggerObserver && !reduceMotion && !isCapture) {
+      var triggerY = viewportH * 0.85;
+      for (var gi = 0; gi < staggerRecords.length; gi += 1) {
+        var staggerRecord = staggerRecords[gi];
+        if (!staggerRecord.triggered && staggerRecord.top - scrollY < triggerY) {
+          triggerStagger(staggerRecord);
+        }
+      }
+    }
   }
 
   function requestUpdate() {
@@ -1989,10 +1965,8 @@
 
   reduceQuery.addEventListener('change', function (event) {
     reduceMotion = event.matches;
-    scrollRevealActive = !hasScrollTimeline && !reduceMotion && !isCapture;
-    resetScrollReveal();
-    resetStemTerms();
     if (reduceMotion) {
+      showAllStagger();
       pauseHeroTimeline();
       heroTimelineDone = true;
       paintLanguage(currentLang);

@@ -1459,12 +1459,6 @@ html[lang="en"] .lang-en {
   border-bottom: 1px solid var(--line);
 }
 
-/* The STEM scroll loop writes each term's opacity/translate3d from progress. */
-.js .stem-terms li {
-  opacity: 0;
-  transform: translate3d(0, 12px, 0);
-  will-change: auto;
-}
 
 .term-en {
   font-size: 21px;
@@ -2294,44 +2288,27 @@ html[lang="en"] .lang-en {
   color: var(--muted);
 }
 
-/* Reveal base for the single-rAF fallback; native browsers use scroll timelines. */
-.js [data-reveal] {
+/* Apple StaggeredFadeIn: 30px rise with 0.7s transform / 0.9s opacity, easeInOutQuad. */
+.js [data-stagger-item] {
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
+  transform: translate3d(0, 30px, 0);
+  transition: transform 0.7s cubic-bezier(0.455, 0.03, 0.515, 0.955) var(--stagger-delay, 0s), opacity 0.9s cubic-bezier(0.455, 0.03, 0.515, 0.955) var(--stagger-delay, 0s);
   will-change: auto;
 }
 
-@keyframes reveal-scroll {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 28px, 0) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
+.js [data-stagger-item].is-in,
+.js [data-stagger-group].is-in [data-stagger-item] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
-@supports (animation-timeline: view()) {
-  .js [data-reveal] {
-    animation: reveal-scroll linear both;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-    animation-timeline: view();
-    animation-range: entry 0px entry 240px;
-  }
-
-  /* A light 3% viewport wave for the three report notes. */
-  .js .report-note:nth-child(2)[data-reveal] {
-    animation-range: entry 28px entry 268px;
-  }
-
-  .js .report-note:nth-child(3)[data-reveal] {
-    animation-range: entry 56px entry 296px;
-  }
+.js [data-stagger-group].staggered-start [data-stagger-item] {
+  will-change: opacity, transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js [data-reveal],
+  .js [data-stagger-item],
+  .js [data-stagger-group].staggered-start [data-stagger-item],
   .js .stem-terms,
   .js .stem-terms li {
     opacity: 1 !important;
@@ -3062,6 +3039,7 @@ html.capture-mode .stem-terms li {
   opacity: 1 !important;
   transform: none !important;
   animation: none !important;
+  transition: none !important;
 }
 
 html.capture-mode .frac-line,
@@ -3078,10 +3056,12 @@ html.capture-mode .lap-layer:not(.is-live) {
   display: none;
 }
 
-html.capture-mode [data-reveal] {
+html.capture-mode [data-stagger-item] {
   opacity: 1 !important;
   transform: none !important;
+  transition: none !important;
   animation: none !important;
+  will-change: auto !important;
 }
 
 @media (max-width: 900px) {
@@ -3272,6 +3252,7 @@ html.capture-mode [data-reveal] {
   .stem-terms li {
     opacity: 1 !important;
     transform: none !important;
+    transition: none !important;
     animation: none !important;
   }
 
@@ -3289,9 +3270,11 @@ html.capture-mode [data-reveal] {
     display: none;
   }
 
-  .js [data-reveal] {
+  .js [data-stagger-item],
+  .js [data-stagger-group].staggered-start [data-stagger-item] {
     opacity: 1 !important;
     transform: none !important;
+    transition: none !important;
     animation: none !important;
     will-change: auto !important;
   }

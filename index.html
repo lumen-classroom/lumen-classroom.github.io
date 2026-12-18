@@ -28,7 +28,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=20261218-3">
+  <link rel="stylesheet" href="styles.css?v=20261218-4">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -172,13 +172,13 @@
     </section>
 
     <section class="section section--grey captions-section" id="features">
-      <div class="wrap">
-        <div class="section-head" data-reveal>
-          <h2 class="section-title" data-i18n="live.title">老师说一句，屏幕出一句。</h2>
-          <p class="section-sub" data-i18n="live.sub">英文原文逐词出现，中文翻译紧跟在下面。</p>
+      <div class="wrap" data-stagger-group>
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="live.title" data-stagger-item>老师说一句，屏幕出一句。</h2>
+          <p class="section-sub" data-i18n="live.sub" data-stagger-item>英文原文逐词出现，中文翻译紧跟在下面。</p>
         </div>
 
-        <div class="live-panel" data-reveal role="group" aria-label="实时字幕演示" data-i18n-aria="a11y.liveDemo">
+        <div class="live-panel" data-stagger-item role="group" aria-label="实时字幕演示" data-i18n-aria="a11y.liveDemo">
           <div class="live-panel-head">
             <span class="live-panel-name" data-i18n="live.label">课堂字幕</span>
             <span class="live-panel-clock">01:28:40</span>
@@ -210,9 +210,9 @@
 
     <section class="section stem" id="stem">
       <div class="stem-sticky">
-        <div class="stem-head">
-          <h2 class="section-title" data-i18n="stem.title">术语和公式，一个不错。</h2>
-          <p class="section-sub" data-i18n="stem.sub">口述的数学和专业术语，按原意准确翻译。</p>
+        <div class="stem-head" data-stagger-group>
+          <h2 class="section-title" data-i18n="stem.title" data-stagger-item>术语和公式，一个不错。</h2>
+          <p class="section-sub" data-i18n="stem.sub" data-stagger-item>口述的数学和专业术语，按原意准确翻译。</p>
         </div>
 
         <div class="stem-visual">
@@ -247,23 +247,23 @@
             </svg>
           </div>
 
-          <ul class="stem-terms" id="stemTerms">
-            <li data-term="0"><span class="term-en">derivative</span><span class="term-arrow" aria-hidden="true">&#8594;</span><span class="term-zh">导数</span></li>
-            <li data-term="1"><span class="term-en">eigenvalue</span><span class="term-arrow" aria-hidden="true">&#8594;</span><span class="term-zh">特征值</span></li>
-            <li data-term="2"><span class="term-en">transfer function</span><span class="term-arrow" aria-hidden="true">&#8594;</span><span class="term-zh">传递函数</span></li>
+          <ul class="stem-terms" id="stemTerms" data-stagger-group>
+            <li data-term="0" data-stagger-item><span class="term-en">derivative</span><span class="term-arrow" aria-hidden="true">&#8594;</span><span class="term-zh">导数</span></li>
+            <li data-term="1" data-stagger-item><span class="term-en">eigenvalue</span><span class="term-arrow" aria-hidden="true">&#8594;</span><span class="term-zh">特征值</span></li>
+            <li data-term="2" data-stagger-item><span class="term-en">transfer function</span><span class="term-arrow" aria-hidden="true">&#8594;</span><span class="term-zh">传递函数</span></li>
           </ul>
         </div>
       </div>
     </section>
 
     <section class="section section--grey privacy" id="privacy">
-      <div class="wrap">
-        <div class="section-head" data-reveal>
-          <h2 class="section-title" data-i18n="privacy.title">录音不出电脑。</h2>
-          <p class="section-sub" data-i18n="privacy.sub">录音、字幕和翻译都在本机处理和保存，不联网也能上课。</p>
+      <div class="wrap" data-stagger-group>
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="privacy.title" data-stagger-item>录音不出电脑。</h2>
+          <p class="section-sub" data-i18n="privacy.sub" data-stagger-item>录音、字幕和翻译都在本机处理和保存，不联网也能上课。</p>
         </div>
 
-        <div class="laptop-wrap" data-reveal>
+        <div class="laptop-wrap" data-stagger-item>
           <svg class="offline-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 20h.01" />
             <path d="M8.5 16.429a5 5 0 0 1 7 0" />
@@ -314,48 +314,50 @@
 
     <section class="section glow-section" id="glow">
       <div class="wrap">
-        <div class="section-head" data-reveal>
-          <p class="glow-eyebrow" data-i18n="glow.eyebrow">Glow 课后学习</p>
-          <h2 class="section-title" data-i18n="glow.title">它长在课堂字幕里，点一下就能复盘整堂课。</h2>
-          <p class="section-sub" data-i18n="glow.sub">Glow 不是普通的聊天工具。它直接读这堂课的双语字幕，不用复制粘贴，全部在本机运行；点一下就能复盘整堂课。</p>
+        <div class="section-head" data-stagger-group>
+          <p class="glow-eyebrow" data-i18n="glow.eyebrow" data-stagger-item>Glow 课后学习</p>
+          <h2 class="section-title" data-i18n="glow.title" data-stagger-item>它长在课堂字幕里，点一下就能复盘整堂课。</h2>
+          <p class="section-sub" data-i18n="glow.sub" data-stagger-item>Glow 不是普通的聊天工具。它直接读这堂课的双语字幕，不用复制粘贴，全部在本机运行；点一下就能复盘整堂课。</p>
         </div>
 
-        <div class="glow-grid" data-reveal>
-          <article class="glow-card">
+        <div class="glow-grid" data-stagger-group>
+          <article class="glow-card" data-stagger-item>
             <span class="glow-num" aria-hidden="true">01</span>
             <h3 data-i18n="glow.c1.title">一键学习快捷操作</h3>
             <p data-i18n="glow.c1.body">总结重点、提炼专业术语表、大白话讲难点，点一下就好。</p>
           </article>
-          <article class="glow-card">
+          <article class="glow-card" data-stagger-item>
             <span class="glow-num" aria-hidden="true">02</span>
             <h3 data-i18n="glow.c2.title">课后 3 道互动小测</h3>
             <p data-i18n="glow.c2.body">基于本节课字幕自动出 3 道题，点选即看对错与解析。</p>
           </article>
-          <article class="glow-card">
+          <article class="glow-card" data-stagger-item>
             <span class="glow-num" aria-hidden="true">03</span>
             <h3 data-i18n="glow.c3.title">上课标星 → 课后一键讲透</h3>
             <p data-i18n="glow.c3.body">上课时对没听懂的句子点一下星标，课后一键只讲你标出的难点。</p>
           </article>
-          <article class="glow-card">
+          <article class="glow-card" data-stagger-item>
             <span class="glow-num" aria-hidden="true">04</span>
             <h3 data-i18n="glow.c4.title">时间点回跳原字幕</h3>
             <p data-i18n="glow.c4.body">回答与小测自带 [mm:ss] 时间标签，点一下直接对照老师当时的英文原文与中文翻译。</p>
           </article>
         </div>
 
-        <p class="glow-platforms" data-reveal>
-          <span data-i18n="glow.platforms">以上四项学习能力在 Mac 与 Windows 两端均已支持。</span>
-          <span class="glow-platforms-sep" aria-hidden="true">·</span>
-          <span data-i18n="glow.ios">iOS（iPhone）版即将开放。</span>
-        </p>
+        <div class="glow-platforms-group" data-stagger-group>
+          <p class="glow-platforms" data-stagger-item>
+            <span data-i18n="glow.platforms">以上四项学习能力在 Mac 与 Windows 两端均已支持。</span>
+            <span class="glow-platforms-sep" aria-hidden="true">·</span>
+            <span data-i18n="glow.ios">iOS（iPhone）版即将开放。</span>
+          </p>
+        </div>
       </div>
     </section>
 
     <section class="section report-section" id="report">
       <div class="wrap">
         <h2 class="sr-only" data-i18n="report.srTitle">课后报告</h2>
-        <div class="report-grid">
-          <article class="report-card" data-reveal role="group" aria-label="课后报告" data-i18n-aria="a11y.reportDemo">
+        <div class="report-grid" data-stagger-group>
+          <article class="report-card" data-stagger-item role="group" aria-label="课后报告" data-i18n-aria="a11y.reportDemo">
             <header class="report-head">
               <div>
                 <p class="report-course" data-i18n="report.eyebrow">课后报告</p>
@@ -367,15 +369,15 @@
           </article>
 
           <div class="report-notes">
-            <div class="report-note" data-reveal>
+            <div class="report-note" data-stagger-item>
               <h3 data-i18n="note1.title">课后报告</h3>
               <p data-i18n="note1.body">测试中，即将开放。</p>
             </div>
-            <div class="report-note" data-reveal>
+            <div class="report-note" data-stagger-item>
               <h3 data-i18n="note2.title">Glow</h3>
               <p data-i18n="note2.body">Glow：直接读这堂课的双语字幕，不用复制粘贴，本机运行。</p>
             </div>
-            <div class="report-note" data-reveal>
+            <div class="report-note" data-stagger-item>
               <h3 data-i18n="note3.title">免费</h3>
               <p data-i18n="note3.body">Mac 和 Windows 都能用；iOS（iPhone）版即将开放。</p>
             </div>
@@ -386,12 +388,12 @@
 
     <section class="section section--grey faq" id="faq">
       <div class="wrap faq-wrap">
-        <div class="faq-head" data-reveal>
-          <h2 class="faq-title" data-i18n="faq.title">常见问题</h2>
+        <div class="faq-head" data-stagger-group>
+          <h2 class="faq-title" data-i18n="faq.title" data-stagger-item>常见问题</h2>
         </div>
 
-        <div class="faq-list" data-reveal>
-          <details class="faq-item">
+        <div class="faq-list" data-stagger-group>
+          <details class="faq-item" data-stagger-item>
             <summary>
               <span data-i18n="faq.q1">免费吗？</span>
               <span class="faq-icon" aria-hidden="true"></span>
@@ -399,7 +401,7 @@
             <div class="faq-panel"><p data-i18n="faq.a1">目前是免费测试版，下载后即可使用实时字幕、翻译和 Glow 课后学习；Glow 直接读课堂双语字幕，不用复制粘贴，在本机运行。课后报告测试中，即将开放。</p></div>
           </details>
 
-          <details class="faq-item">
+          <details class="faq-item" data-stagger-item>
             <summary>
               <span data-i18n="faq.q2">要联网吗？</span>
               <span class="faq-icon" aria-hidden="true"></span>
@@ -407,7 +409,7 @@
             <div class="faq-panel"><p data-i18n="faq.a2">不需要。识别、翻译和 Glow 都在你的电脑上完成。</p></div>
           </details>
 
-          <details class="faq-item">
+          <details class="faq-item" data-stagger-item>
             <summary>
               <span data-i18n="faq.q3">哪些电脑能用？</span>
               <span class="faq-icon" aria-hidden="true"></span>
@@ -415,7 +417,7 @@
             <div class="faq-panel"><p data-i18n="faq.a3">Mac 需要 Apple Silicon 芯片；Windows 需要 Windows 10 或 11，普通或旧笔记本只靠 CPU 就能用，不需要独立显卡。Windows 版界面目前仅支持简体中文。iOS（iPhone）版即将开放。</p></div>
           </details>
 
-          <details class="faq-item">
+          <details class="faq-item" data-stagger-item>
             <summary>
               <span data-i18n="faq.q4">录音会上传吗？</span>
               <span class="faq-icon" aria-hidden="true"></span>
@@ -423,7 +425,7 @@
             <div class="faq-panel"><p data-i18n="faq.a4">不会。录音、字幕和翻译都在你自己的电脑上完成，录音不会离开电脑。</p></div>
           </details>
 
-          <details class="faq-item">
+          <details class="faq-item" data-stagger-item>
             <summary>
               <span data-i18n="faq.q5">Glow 和普通聊天工具不同在哪？</span>
               <span class="faq-icon" aria-hidden="true"></span>
@@ -435,9 +437,9 @@
     </section>
 
     <section class="section closing" id="download">
-      <div class="wrap closing-inner" data-reveal>
-        <h2 class="closing-title" data-i18n="closing.title">现在就听懂下一堂课。</h2>
-        <a class="btn btn-primary btn-large" href="download.html" data-i18n="closing.cta">免费下载</a>
+      <div class="wrap closing-inner" data-stagger-group>
+        <h2 class="closing-title" data-i18n="closing.title" data-stagger-item>现在就听懂下一堂课。</h2>
+        <a class="btn btn-primary btn-large" href="download.html" data-i18n="closing.cta" data-stagger-item>免费下载</a>
       </div>
     </section>
   </main>
@@ -462,7 +464,7 @@
       .hero-scroll { height: auto; }
       .hero-sticky { position: static; height: auto; }
       .hero-window-stage { margin-top: 32px; }
-      .hero-intro, .app-window, [data-reveal] { opacity: 1 !important; transform: none !important; }
+      .hero-intro, .app-window, [data-stagger-item] { opacity: 1 !important; transform: none !important; }
       .live-layer, .lap-layer, .live-layer .live-zh { opacity: 1 !important; }
       .fx-simple, .stem-spoken { display: none !important; }
       .fx-fraction, .stem-terms, .stem-terms li { opacity: 1 !important; transform: none !important; }
@@ -476,6 +478,6 @@
     </style>
   </noscript>
 
-  <script src="app.js?v=20261218-3" defer></script>
+  <script src="app.js?v=20261218-4" defer></script>
 </body>
 </html>
