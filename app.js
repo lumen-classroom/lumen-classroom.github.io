@@ -602,92 +602,64 @@
     siteHeader.classList.toggle('is-scrolled', scrolled);
   }
 
-  /* Reveal: light entrance that starts before the element reaches the viewport,
-     with a scroll fallback so fast jumps never leave content hidden. */
-  var revealEls = $$('[data-reveal]');
-  var revealItems = revealEls.map(function (el) {
-    return { el: el, top: 0 };
+  /* Reveal: modern browsers use CSS scroll-driven view() timelines.
+     Older browsers get a single rAF scroll-progress update; no observers,
+     timers, or one-shot class toggles. */
+  var scrollRevealEls = $$('[data-reveal]');
+  var scrollRevealItems = scrollRevealEls.map(function (el) {
+    return { el: el, top: 0, last: -1 };
   });
-  var REVEAL_DURATION_MS = 360;
-  var REVEAL_STAGGER_MS = 35;
-  var REVEAL_MAX_STAGGER = 2;
-  var REVEAL_SHIFT_PX = 12;
-  var REVEAL_PRETRIGGER_PX = 180;
-  var REVEAL_FALLBACK_PX = 120;
-  var revealObserver = null;
+  var SCROLL_REVEAL_SHIFT_PX = 28;
+  var SCROLL_REVEAL_RATIO = 0.28;
+  var SCROLL_REVEAL_RANGE = 260;
+  var hasScrollTimeline = false;
+  try {
+    hasScrollTimeline = !!(window.CSS && window.CSS.supports && window.CSS.supports('animation-timeline: view()'));
+  } catch (error) {
+    hasScrollTimeline = false;
+  }
+  var scrollRevealActive = !hasScrollTimeline && !reduceMotion && !isCapture;
 
-  function revealDelay(el) {
-    var index = 0;
-    var sibling = el.previousElementSibling;
-    while (sibling) {
-      if (sibling.hasAttribute && sibling.hasAttribute('data-reveal')) index += 1;
-      sibling = sibling.previousElementSibling;
+  function documentTop(el) {
+    var top = 0;
+    var node = el;
+    while (node) {
+      top += node.offsetTop || 0;
+      node = node.offsetParent;
     }
-    return Math.min(index, REVEAL_MAX_STAGGER) * REVEAL_STAGGER_MS;
+    return top;
   }
 
-  function revealEl(el) {
-    if (el.classList.contains('is-in')) return;
-    var delay = revealDelay(el);
-    if (delay > 0) {
-      el.style.setProperty('--reveal-delay', delay + 'ms');
-    } else {
-      el.style.removeProperty('--reveal-delay');
-    }
-    el.classList.add('is-in');
-    /* Release will-change and the transform layer after the one-shot transition. */
-    window.setTimeout(function () {
-      el.classList.add('is-done');
-    }, REVEAL_DURATION_MS + delay + 120);
-  }
-
-  function revealFallback(viewportH, scrollY) {
-    if (!revealItems.length) return;
-    var limit = viewportH + REVEAL_FALLBACK_PX;
-    for (var i = 0; i < revealItems.length; i += 1) {
-      var item = revealItems[i];
+  function applyScrollReveal(viewportH, scrollY) {
+    if (!scrollRevealActive || !scrollRevealItems.length) return;
+    var range = Math.min(viewportH * SCROLL_REVEAL_RATIO, SCROLL_REVEAL_RANGE);
+    if (range <= 0) return;
+    for (var i = 0; i < scrollRevealItems.length; i += 1) {
+      var item = scrollRevealItems[i];
       var el = item.el;
-      if (!el || el.classList.contains('is-in')) continue;
+      if (!el) continue;
       var top = item.top - scrollY;
-      if (top >= limit) continue;
-      if (revealObserver) revealObserver.unobserve(el);
-      if (top < viewportH - 20) {
-        /* Already in or above the viewport (fast jump): show it at once. */
-        el.style.removeProperty('--reveal-delay');
-        el.classList.add('is-in', 'is-done');
-      } else {
-        revealEl(el);
+      var p = smoothstep(0, 1, (viewportH - top) / range);
+      if (p === item.last) continue;
+      item.last = p;
+      var offset = ((1 - p) * SCROLL_REVEAL_SHIFT_PX).toFixed(2);
+      el.style.opacity = p.toFixed(3);
+      el.style.transform = 'translate3d(0, ' + offset + 'px, 0)';
+      el.style.willChange = p > 0 && p < 1 ? 'transform, opacity' : '';
+    }
+  }
+
+  function resetScrollReveal() {
+    for (var i = 0; i < scrollRevealItems.length; i += 1) {
+      var item = scrollRevealItems[i];
+      var el = item.el;
+      if (el) {
+        el.style.opacity = '';
+        el.style.transform = '';
+        el.style.willChange = '';
       }
+      item.last = -1;
     }
-  }
-
-  function revealAll() {
-    if (revealObserver) {
-      revealObserver.disconnect();
-      revealObserver = null;
-    }
-    revealEls.forEach(function (el) {
-      el.style.removeProperty('--reveal-delay');
-      el.classList.add('is-in');
-      el.classList.add('is-done');
-    });
-  }
-
-  if (reduceMotion || isCapture || !('IntersectionObserver' in window)) {
-    revealAll();
-  } else {
-    revealObserver = new IntersectionObserver(function (entries) {
-      if (!revealObserver) return;
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        revealObserver.unobserve(entry.target);
-        revealEl(entry.target);
-      });
-    }, { threshold: 0, rootMargin: '0px 0px ' + REVEAL_PRETRIGGER_PX + 'px 0px' });
-
-    revealEls.forEach(function (el) {
-      revealObserver.observe(el);
-    });
   }
 
   /* Caption demo helpers */
@@ -1657,7 +1629,6 @@
   var stemInteractive = false;
   var hitInteractive = null;
   var stemCache = {};
-  var stemState = { revealed: false, terms: [false, false, false] };
 
   function setHitState(interactive) {
     if (hitInteractive === interactive) return;
@@ -1683,6 +1654,48 @@
     if (stemCache[key] === next) return;
     stemCache[key] = next;
     el.style.transform = 'scaleX(' + next + ')';
+  }
+
+  function stemTranslateY(el, key, pixels) {
+    if (!el) return;
+    var next = 'translate3d(0, ' + pixels.toFixed(2) + 'px, 0)';
+    if (stemCache[key] === next) return;
+    stemCache[key] = next;
+    el.style.transform = next;
+  }
+
+  function resetStemTerms() {
+    for (var i = 0; i < stemTerms.length; i += 1) {
+      var term = stemTerms[i];
+      if (!term) continue;
+      term.style.opacity = '';
+      term.style.transform = '';
+      delete stemCache['termO' + i];
+      delete stemCache['termT' + i];
+    }
+  }
+
+  function updateStemTerms(stemRect, viewportH) {
+    if (!stemTerms.length || !metrics.stemStickyHeight) return;
+    /* Sticky stage top: follows the section before pinning, then stays at navH,
+       then leaves with the section end. Drive each term from its own entry progress. */
+    var stageTop = Math.min(
+      Math.max(stemRect.top, metrics.navH),
+      stemRect.bottom - metrics.stemStickyHeight
+    );
+    var termsTop = stageTop + metrics.stemTermsOffset;
+    var range = Math.min(viewportH * 0.28, 260);
+    if (range <= 0) return;
+    var q = smoothstep(0, 1, (viewportH - termsTop) / range);
+    var stagger = 0.12;
+    var span = 0.72;
+    for (var ti = 0; ti < stemTerms.length; ti += 1) {
+      var term = stemTerms[ti];
+      if (!term) continue;
+      var local = smoothstep(0, 1, (q - ti * stagger) / span);
+      stemOpacity(term, 'termO' + ti, local);
+      stemTranslateY(term, 'termT' + ti, (1 - local) * 12);
+    }
   }
 
   function cancelHManually() {
@@ -1755,14 +1768,9 @@
     stemScale(strikeDen, 'strikeDen', 1);
     stemOpacity(hNum, 'hNum', 0.18);
     stemOpacity(hSimple, 'hSimple', 0.18);
-    stemTerms.forEach(function (term) {
-      term.classList.add('is-in');
-    });
-    if (stemTermsList) stemTermsList.classList.add('is-revealed');
+    resetStemTerms();
     if (stemFormula) stemFormula.classList.remove('is-interactive');
     stemInteractive = false;
-    stemState.revealed = true;
-    stemState.terms = [true, true, true];
     setHitState(false);
   }
 
@@ -1806,21 +1814,7 @@
     }
     setHitState(interactive);
 
-    /* Reveal the term list as the STEM stage enters the viewport, not at 70% of
-       the pinned scroll. The list already sits in view; keeping it hidden left a
-       blank area under the formula. */
-    var revealed = stemRect.top <= viewportH + REVEAL_PRETRIGGER_PX;
-    if (stemTermsList && revealed !== stemState.revealed) {
-      stemState.revealed = revealed;
-      stemTermsList.classList.toggle('is-revealed', revealed);
-    }
-    var termFlags = [revealed, revealed, revealed];
-    for (var ti = 0; ti < 3; ti += 1) {
-      if (stemTerms[ti] && termFlags[ti] !== stemState.terms[ti]) {
-        stemState.terms[ti] = termFlags[ti];
-        stemTerms[ti].classList.toggle('is-in', termFlags[ti]);
-      }
-    }
+    updateStemTerms(stemRect, viewportH);
   }
 
   /* FAQ */
@@ -1887,7 +1881,9 @@
     heroTotal: 0,
     stemTop: 0,
     stemHeight: 0,
-    stemTotal: 0
+    stemTotal: 0,
+    stemStickyHeight: 0,
+    stemTermsOffset: 0
   };
 
   function measureMetrics() {
@@ -1900,16 +1896,20 @@
     }
     if (stem && stemSticky) {
       var stemBox = stem.getBoundingClientRect();
+      var stickyBox = stemSticky.getBoundingClientRect();
       metrics.stemTop = stemBox.top + window.scrollY;
       metrics.stemHeight = stemBox.height;
       metrics.stemTotal = stem.offsetHeight - stemSticky.offsetHeight;
+      metrics.stemStickyHeight = stickyBox.height;
+      if (stemTermsList) {
+        metrics.stemTermsOffset = stemTermsList.getBoundingClientRect().top - stickyBox.top;
+      }
     }
-    for (var ri = 0; ri < revealItems.length; ri += 1) {
-      var revealItem = revealItems[ri];
-      var revealNode = revealItem.el;
-      if (!revealNode) continue;
-      revealItem.top = revealNode.getBoundingClientRect().top + window.scrollY;
-      if (!revealNode.classList.contains('is-in')) revealItem.top -= REVEAL_SHIFT_PX;
+    if (scrollRevealActive) {
+      for (var ri = 0; ri < scrollRevealItems.length; ri += 1) {
+        var revealItem = scrollRevealItems[ri];
+        if (revealItem.el) revealItem.top = documentTop(revealItem.el);
+      }
     }
     layoutDirty = false;
   }
@@ -1930,7 +1930,7 @@
     applyHeader(scrollY > 4);
     updateHero(heroRect, viewportH);
     updateStem(stemRect, viewportH);
-    if (revealObserver) revealFallback(viewportH, scrollY);
+    applyScrollReveal(viewportH, scrollY);
   }
 
   function requestUpdate() {
@@ -1989,11 +1989,13 @@
 
   reduceQuery.addEventListener('change', function (event) {
     reduceMotion = event.matches;
+    scrollRevealActive = !hasScrollTimeline && !reduceMotion && !isCapture;
+    resetScrollReveal();
+    resetStemTerms();
     if (reduceMotion) {
       pauseHeroTimeline();
       heroTimelineDone = true;
       paintLanguage(currentLang);
-      revealAll();
       fillHero();
       setLowWave();
       fillLiveFinal();
@@ -2015,6 +2017,9 @@
       heroMoving = false;
       layoutDirty = true;
       updateAll();
+    } else {
+      layoutDirty = true;
+      requestUpdate();
     }
   });
 

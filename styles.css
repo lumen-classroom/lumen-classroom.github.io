@@ -1217,7 +1217,7 @@ html[lang="en"] .lang-en {
 /* STEM scroll scene */
 .stem {
   position: relative;
-  height: 400svh;
+  height: 260svh;
   padding: 0;
   background: var(--white);
 }
@@ -1448,15 +1448,6 @@ html[lang="en"] .lang-en {
   width: min(560px, 100%);
   margin-top: 4px;
   border-top: 1px solid var(--line);
-  transition: opacity 0.36s var(--reveal-ease);
-}
-
-.js .stem-terms {
-  opacity: 0;
-}
-
-.js .stem-terms.is-revealed {
-  opacity: 1;
 }
 
 .stem-terms li {
@@ -1466,25 +1457,13 @@ html[lang="en"] .lang-en {
   gap: 20px;
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
-  transition: opacity 0.36s var(--reveal-ease), transform 0.36s var(--reveal-ease);
 }
 
-.stem-terms li:nth-child(2) {
-  transition-delay: 35ms;
-}
-
-.stem-terms li:nth-child(3) {
-  transition-delay: 70ms;
-}
-
+/* The STEM scroll loop writes each term's opacity/translate3d from progress. */
 .js .stem-terms li {
   opacity: 0;
   transform: translate3d(0, 12px, 0);
-}
-
-.js .stem-terms li.is-in {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
+  will-change: auto;
 }
 
 .term-en {
@@ -2315,46 +2294,50 @@ html[lang="en"] .lang-en {
   color: var(--muted);
 }
 
-/* Reveal: light, fast GPU-only entrance triggered near the viewport bottom. */
+/* Reveal base for the single-rAF fallback; native browsers use scroll timelines. */
 .js [data-reveal] {
-  opacity: var(--reveal-start-opacity, 0);
-  transform: translate3d(0, 12px, 0);
-  transition: opacity 0.36s var(--reveal-ease), transform 0.36s var(--reveal-ease);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-/* Large blocks keep a visible floor so they never read as a blank screen. */
-.js .live-panel[data-reveal],
-.js .laptop-wrap[data-reveal],
-.js .glow-grid[data-reveal],
-.js .report-card[data-reveal],
-.js .faq-list[data-reveal],
-.js .closing-inner[data-reveal] {
-  --reveal-start-opacity: 0.45;
-}
-
-.js [data-reveal].is-in {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  will-change: transform, opacity;
-}
-
-.js [data-reveal].is-done {
-  transition: none;
-  transition-delay: 0ms;
-  transform: none;
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
   will-change: auto;
+}
+
+@keyframes reveal-scroll {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .js [data-reveal] {
+    animation: reveal-scroll linear both;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-timeline: view();
+    animation-range: entry 0px entry 240px;
+  }
+
+  /* A light 3% viewport wave for the three report notes. */
+  .js .report-note:nth-child(2)[data-reveal] {
+    animation-range: entry 28px entry 268px;
+  }
+
+  .js .report-note:nth-child(3)[data-reveal] {
+    animation-range: entry 56px entry 296px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .js [data-reveal],
-  .js [data-reveal].is-in,
-  .js [data-reveal].is-done,
   .js .stem-terms,
   .js .stem-terms li {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+    animation: none !important;
     transition-delay: 0ms !important;
     will-change: auto !important;
   }
@@ -2721,7 +2704,7 @@ html.is-lang-fading body {
   }
 
   .stem {
-    height: 340svh;
+    height: 220svh;
   }
 
   .stem-sticky {
@@ -3078,6 +3061,7 @@ html.capture-mode .stem-terms,
 html.capture-mode .stem-terms li {
   opacity: 1 !important;
   transform: none !important;
+  animation: none !important;
 }
 
 html.capture-mode .frac-line,
@@ -3097,6 +3081,7 @@ html.capture-mode .lap-layer:not(.is-live) {
 html.capture-mode [data-reveal] {
   opacity: 1 !important;
   transform: none !important;
+  animation: none !important;
 }
 
 @media (max-width: 900px) {
@@ -3287,6 +3272,7 @@ html.capture-mode [data-reveal] {
   .stem-terms li {
     opacity: 1 !important;
     transform: none !important;
+    animation: none !important;
   }
 
   .frac-line,
@@ -3306,6 +3292,7 @@ html.capture-mode [data-reveal] {
   .js [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
+    animation: none !important;
     will-change: auto !important;
   }
 
