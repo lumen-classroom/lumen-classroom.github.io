@@ -21,15 +21,16 @@
   --ink-hover: #37373B;
   --app-wave-bar: #C7C7CC;
   --app-camera: #4A4A4E;
-  --nav-bg: rgba(255, 255, 255, 0.72);
-  --nav-bg-solid: rgba(255, 255, 255, 0.86);
-  --shadow-window: 0 40px 90px rgba(0, 0, 0, 0.13), 0 8px 24px rgba(0, 0, 0, 0.05);
-  --shadow-panel: 0 24px 70px rgba(0, 0, 0, 0.07);
-  --shadow-card: 0 12px 34px rgba(0, 0, 0, 0.06);
-  --shadow-laptop: 0 30px 60px rgba(0, 0, 0, 0.12);
-  --shot-caption-bg: rgba(255, 255, 255, 0.86);
+  --nav-bg: rgba(255, 255, 255, 0.92);
+  --nav-bg-solid: rgba(255, 255, 255, 0.94);
+  /* Single-layer, shorter-radius shadows: cheaper to repaint during scroll. */
+  --shadow-window: 0 24px 56px rgba(0, 0, 0, 0.11);
+  --shadow-panel: 0 16px 40px rgba(0, 0, 0, 0.06);
+  --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.05);
+  --shadow-laptop: 0 18px 40px rgba(0, 0, 0, 0.10);
+  --shot-caption-bg: rgba(255, 255, 255, 0.9);
   --shot-caption-border: rgba(0, 0, 0, 0.06);
-  --shot-caption-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shot-caption-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 
   --app-canvas: #F7F8FA;
   --app-sidebar: #F0F1F3;
@@ -190,14 +191,14 @@ section[id] {
 }
 
 /* Header */
+/* Header: solid translucent fill + hairline, no live backdrop blur
+   (backdrop-filter over scrolling content re-samples every frame in Safari). */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 100;
   background: var(--nav-bg);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid transparent;
+  border-bottom: 1px solid var(--line-soft);
   transition: border-color 0.24s var(--ease), background-color 0.24s var(--ease);
 }
 
@@ -1267,9 +1268,13 @@ html[lang="en"] .lang-en {
   text-wrap: balance;
 }
 
+/* Locked stage: spoken line, simple form and fraction are stacked in the same
+   fixed box, so switching states never changes the container height and the
+   term list underneath cannot jump. */
 .stem-formula {
   position: relative;
   width: 100%;
+  height: 300px;
   min-height: 300px;
   display: flex;
   align-items: center;
@@ -1278,8 +1283,10 @@ html[lang="en"] .lang-en {
 }
 
 .formula-svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
   overflow: visible;
 }
 
@@ -1820,6 +1827,69 @@ html[lang="en"] .lang-en {
   text-wrap: pretty;
 }
 
+/* Apple-style pinned manifesto: the sticky stage stays centered while the
+   track scrolls; the body copy lights up word by word (opacity only). */
+.manifesto {
+  position: relative;
+  padding: 0;
+  background: var(--white);
+}
+
+.manifesto-track {
+  position: relative;
+  height: 165svh;
+}
+
+.manifesto-sticky {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--nav-h) + 32px) var(--gutter) 48px;
+  overflow: clip;
+}
+
+.manifesto-inner {
+  width: 100%;
+  max-width: 980px;
+  text-align: center;
+}
+
+.manifesto-eyebrow {
+  margin-bottom: 20px;
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.manifesto-headline {
+  margin: 0 auto;
+  max-width: 16em;
+  font-size: var(--fs-section);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.manifesto-body {
+  margin: 28px auto 0;
+  max-width: 30em;
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.manifesto-body .rw {
+  opacity: 0.3;
+}
+
 /* Glow */
 .glow-section {
   background: var(--white);
@@ -2019,7 +2089,7 @@ html[lang="en"] .lang-en {
 
 .faq-panel {
   overflow: hidden;
-  transition: max-height 0.3s var(--ease);
+  transition: max-height 0.24s var(--ease);
 }
 
 .faq-panel p {
@@ -2288,12 +2358,12 @@ html[lang="en"] .lang-en {
   color: var(--muted);
 }
 
-/* Apple StaggeredFadeIn: 30px rise with 0.7s transform / 0.9s opacity, easeInOutQuad. */
+/* Grouped fade-rise: 18px travel with transform only (no scale), quick
+   decisive start and soft landing. No will-change swapping at animation start. */
 .js [data-stagger-item] {
   opacity: 0;
-  transform: translate3d(0, 30px, 0);
-  transition: transform 0.7s cubic-bezier(0.455, 0.03, 0.515, 0.955) var(--stagger-delay, 0s), opacity 0.9s cubic-bezier(0.455, 0.03, 0.515, 0.955) var(--stagger-delay, 0s);
-  will-change: auto;
+  transform: translate3d(0, 18px, 0);
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0s), opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0s);
 }
 
 .js [data-stagger-item].is-in,
@@ -2302,13 +2372,8 @@ html[lang="en"] .lang-en {
   transform: translate3d(0, 0, 0);
 }
 
-.js [data-stagger-group].staggered-start [data-stagger-item] {
-  will-change: opacity, transform;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .js [data-stagger-item],
-  .js [data-stagger-group].staggered-start [data-stagger-item],
   .js .stem-terms,
   .js .stem-terms li {
     opacity: 1 !important;
@@ -2699,6 +2764,7 @@ html.is-lang-fading body {
   }
 
   .stem-formula {
+    height: 180px;
     min-height: 180px;
   }
 
@@ -3021,6 +3087,20 @@ html.capture-mode .stem {
   height: auto;
 }
 
+html.capture-mode .manifesto-track {
+  height: auto;
+}
+
+html.capture-mode .manifesto-sticky {
+  position: static;
+  min-height: 0;
+  padding: 96px var(--gutter);
+}
+
+html.capture-mode .manifesto-body .rw {
+  opacity: 1 !important;
+}
+
 html.capture-mode .stem-sticky {
   position: static;
   height: auto;
@@ -3083,14 +3163,12 @@ html.capture-mode [data-stagger-item] {
    Static translucent fills + a pre-rendered radial glow keep the look close. */
 @media (max-width: 820px), (hover: none) and (pointer: coarse) {
   .site-header {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.92);
     transition: none;
   }
 
   .site-header.is-scrolled {
-    background: rgba(255, 255, 255, 0.97);
+    background: rgba(255, 255, 255, 0.94);
   }
 
   .app-window.has-shot .app-caption {
@@ -3235,6 +3313,20 @@ html.capture-mode [data-stagger-item] {
     height: auto;
   }
 
+  .manifesto-track {
+    height: auto;
+  }
+
+  .manifesto-sticky {
+    position: static;
+    min-height: 0;
+    padding: 96px var(--gutter);
+  }
+
+  .manifesto-body .rw {
+    opacity: 1 !important;
+  }
+
   .stem-sticky {
     position: static;
     height: auto;
@@ -3270,8 +3362,7 @@ html.capture-mode [data-stagger-item] {
     display: none;
   }
 
-  .js [data-stagger-item],
-  .js [data-stagger-group].staggered-start [data-stagger-item] {
+  .js [data-stagger-item] {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;

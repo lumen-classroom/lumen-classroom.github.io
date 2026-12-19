@@ -496,7 +496,9 @@
 
     $$('[data-i18n]').forEach(function (el) {
       var key = el.getAttribute('data-i18n');
-      if (key && d[key] !== undefined) el.textContent = d[key];
+      if (!key || d[key] === undefined) return;
+      if (el.hasAttribute('data-reveal-text')) splitRevealText(el, d[key]);
+      else el.textContent = d[key];
     });
 
     $$('[data-i18n-aria]').forEach(function (el) {
@@ -602,22 +604,20 @@
     siteHeader.classList.toggle('is-scrolled', scrolled);
   }
 
-  /* Apple StaggeredFadeIn: one observer at the 85vh line, normal timed
-     stagger playback per group. A cached scroll check catches groups skipped
-     by fast jumps, without ever hard-cutting an item to its final state. */
+  /* Grouped fade-rise: triggered the moment a group nears the viewport bottom
+     (+80px), then each item plays its short GPU-only transform/opacity reset. */
   var staggerRecords = $$('[data-stagger-group]').map(function (group) {
     return {
       group: group,
       items: $$('[data-stagger-item]', group),
       top: 0,
-      triggered: false,
-      timer: 0
+      triggered: false
     };
   });
   var staggerObserver = null;
-  var STAGGER_STEP = 0.15;
-  var STAGGER_FAQ_STEP = 0.08;
-  var STAGGER_SETTLE_MS = 950;
+  var STAGGER_STEP = 0.07;
+  var STAGGER_FAQ_STEP = 0.04;
+  var STAGGER_MAX_DELAY = 0.24;
 
   function triggerStagger(record) {
     if (!record || record.triggered) return;
@@ -625,32 +625,22 @@
     if (staggerObserver) staggerObserver.unobserve(record.group);
     var group = record.group;
     var items = record.items;
-    if (!items.length) return;
+    if (!items.length) { group.classList.add('is-in'); return; }
     var step = group.classList.contains('faq-list') && items.length > 4 ? STAGGER_FAQ_STEP : STAGGER_STEP;
-    group.classList.add('staggered-start', 'is-in');
+    group.classList.add('is-in');
     for (var i = 0; i < items.length; i += 1) {
       var item = items[i];
-      var delay = Math.round(i * step * 1000) / 1000;
+      var delay = Math.min(STAGGER_MAX_DELAY, Math.round(i * step * 1000) / 1000);
       item.style.setProperty('--stagger-delay', delay + 's');
       item.classList.add('is-in');
     }
-    var totalMs = Math.round((items.length - 1) * step * 1000 + STAGGER_SETTLE_MS);
-    record.timer = window.setTimeout(function () {
-      record.timer = 0;
-      group.classList.remove('staggered-start');
-    }, totalMs);
   }
 
   function showAllStagger() {
     for (var i = 0; i < staggerRecords.length; i += 1) {
       var record = staggerRecords[i];
-      if (record.timer) {
-        window.clearTimeout(record.timer);
-        record.timer = 0;
-      }
       record.triggered = true;
       if (staggerObserver) staggerObserver.unobserve(record.group);
-      record.group.classList.remove('staggered-start');
       record.group.classList.add('is-in');
       for (var j = 0; j < record.items.length; j += 1) {
         record.items[j].style.removeProperty('--stagger-delay');
@@ -676,7 +666,7 @@
           }
         }
       });
-    }, { threshold: 0, rootMargin: '0px 0px -15% 0px' });
+    }, { threshold: 0, rootMargin: '0px 0px 80px 0px' });
     for (var si = 0; si < staggerRecords.length; si += 1) {
       staggerObserver.observe(staggerRecords[si].group);
     }
@@ -1791,6 +1781,81 @@
 
   }
 
+  /* Manifesto: pinned statement, body copy splits into word/character spans
+     and lights up from the top-left as the track scrolls. Only opacity is
+     written, and only for the few spans inside the soft transition band. */
+  var manifesto = document.getElementById('manifesto');
+  var manifestoTrack = manifesto ? $('.manifesto-track', manifesto) : null;
+  var manifestoSticky = manifesto ? $('.manifesto-sticky', manifesto) : null;
+  var manifestoBody = manifesto ? $('.manifesto-body', manifesto) : null;
+  var manifestoSpans = [];
+  var manifestoOpacity = [];
+  var manifestoP = 0;
+  var REVEAL_BASE = 0.3;
+  var REVEAL_BAND = 0.06;
+
+  function splitRevealText(el, text) {
+    if (!el) return;
+    // split into characters for CJK, words for English/French.
+    var str = String(text == null ? '' : text);
+    var useChars = currentLang === 'zh';
+    var parts;
+    if (useChars && typeof Array.from === 'function') {
+      parts = Array.from(str);
+    } else if (useChars) {
+      parts = str.split('');
+    } else {
+      parts = str.split(/(\s+)/);
+    }
+    el.textContent = '';
+    var frag = document.createDocumentFragment();
+    var spans = [];
+    for (var i = 0; i < parts.length; i += 1) {
+      var part = parts[i];
+      if (!part) continue;
+      if (/^\s+$/.test(part)) {
+        frag.appendChild(document.createTextNode(part));
+        continue;
+      }
+      var span = document.createElement('span');
+      span.className = 'rw';
+      span.textContent = part;
+      frag.appendChild(span);
+      spans.push(span);
+    }
+    el.appendChild(frag);
+    manifestoSpans = spans;
+    manifestoOpacity = [];
+    renderManifesto(manifestoP, true);
+  }
+
+  function renderManifesto(p, force) {
+    if (!manifestoSpans.length) return;
+    if (!force && p === manifestoP) return;
+    manifestoP = p;
+    if (reduceMotion || isCapture) return;
+    var n = manifestoSpans.length;
+    var lead = REVEAL_BAND / 2;
+    for (var i = 0; i < n; i += 1) {
+      var center = (i + 0.5) / n;
+      var t = ((p * (1 + REVEAL_BAND) - lead) - center) / REVEAL_BAND + 0.5;
+      if (t <= 0) t = 0;
+      else if (t >= 1) t = 1;
+      var eased = t * t * (3 - 2 * t);
+      var value = Math.round((REVEAL_BASE + (1 - REVEAL_BASE) * eased) * 1000) / 1000;
+      if (manifestoOpacity[i] === value) continue;
+      manifestoOpacity[i] = value;
+      manifestoSpans[i].style.opacity = String(value);
+    }
+  }
+
+  function updateManifesto(scrollY) {
+    if (!manifestoTrack || !manifestoSticky || reduceMotion || isCapture) return;
+    if (!metrics.manifestoTravel || metrics.manifestoTravel <= 0) return;
+    var p = clamp((scrollY - metrics.manifestoTop) / metrics.manifestoTravel, 0, 1);
+    renderManifesto(p, false);
+  }
+
   /* FAQ */
   $$('.faq-item').forEach(function (item) {
     var summary = $('summary', item);
@@ -1855,7 +1920,9 @@
     heroTotal: 0,
     stemTop: 0,
     stemHeight: 0,
-    stemTotal: 0
+    stemTotal: 0,
+    manifestoTop: 0,
+    manifestoTravel: 0
   };
 
   function measureMetrics() {
@@ -1873,10 +1940,25 @@
       metrics.stemHeight = stemBox.height;
       metrics.stemTotal = stem.offsetHeight - stemSticky.offsetHeight;
     }
+    if (manifestoTrack && manifestoSticky) {
+      var manifestoBox = manifestoTrack.getBoundingClientRect();
+      metrics.manifestoTop = manifestoBox.top + window.scrollY;
+      metrics.manifestoTravel = manifestoTrack.offsetHeight - manifestoSticky.offsetHeight;
+    }
     if (staggerObserver) {
       for (var gi = 0; gi < staggerRecords.length; gi += 1) {
         var staggerRecord = staggerRecords[gi];
-        staggerRecord.top = staggerRecord.group.getBoundingClientRect().top + window.scrollY;
+        var groupTop = staggerRecord.group.getBoundingClientRect().top + window.scrollY;
+        /* A section with a single reveal group (report, closing, …) is
+           triggered from the section's own top edge, so its large top
+           padding can never hold the content back until the user scrolls
+           past a band of empty space. */
+        var section = staggerRecord.group.closest ? staggerRecord.group.closest('section') : null;
+        if (section && section.querySelectorAll('[data-stagger-group]').length === 1) {
+          var sectionTop = section.getBoundingClientRect().top + window.scrollY;
+          if (sectionTop < groupTop) groupTop = sectionTop;
+        }
+        staggerRecord.top = groupTop;
       }
     }
     layoutDirty = false;
@@ -1898,8 +1980,9 @@
     applyHeader(scrollY > 4);
     updateHero(heroRect, viewportH);
     updateStem(stemRect, viewportH);
+    updateManifesto(scrollY);
     if (staggerObserver && !reduceMotion && !isCapture) {
-      var triggerY = viewportH * 0.85;
+      var triggerY = viewportH + 80;
       for (var gi = 0; gi < staggerRecords.length; gi += 1) {
         var staggerRecord = staggerRecords[gi];
         if (!staggerRecord.triggered && staggerRecord.top - scrollY < triggerY) {
@@ -1992,6 +2075,8 @@
       layoutDirty = true;
       updateAll();
     } else {
+      manifestoP = -1;
+      manifestoOpacity = [];
       layoutDirty = true;
       requestUpdate();
     }

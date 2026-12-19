@@ -28,7 +28,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=20261218-4">
+  <link rel="stylesheet" href="styles.css?v=20261219-1">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -312,14 +312,20 @@
       </div>
     </section>
 
+    <section class="manifesto" id="manifesto" aria-labelledby="manifestoTitle">
+      <div class="manifesto-track">
+        <div class="manifesto-sticky">
+          <div class="manifesto-inner">
+            <p class="manifesto-eyebrow" data-i18n="glow.eyebrow">Glow 课后学习</p>
+            <h2 class="manifesto-headline" id="manifestoTitle" data-i18n="glow.title">它长在课堂字幕里，点一下就能复盘整堂课。</h2>
+            <p class="manifesto-body" data-reveal-text data-i18n="glow.sub">Glow 不是普通的聊天工具。它直接读这堂课的双语字幕，不用复制粘贴，全部在本机运行；点一下就能复盘整堂课。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section glow-section" id="glow">
       <div class="wrap">
-        <div class="section-head" data-stagger-group>
-          <p class="glow-eyebrow" data-i18n="glow.eyebrow" data-stagger-item>Glow 课后学习</p>
-          <h2 class="section-title" data-i18n="glow.title" data-stagger-item>它长在课堂字幕里，点一下就能复盘整堂课。</h2>
-          <p class="section-sub" data-i18n="glow.sub" data-stagger-item>Glow 不是普通的聊天工具。它直接读这堂课的双语字幕，不用复制粘贴，全部在本机运行；点一下就能复盘整堂课。</p>
-        </div>
-
         <div class="glow-grid" data-stagger-group>
           <article class="glow-card" data-stagger-item>
             <span class="glow-num" aria-hidden="true">01</span>
@@ -473,11 +479,13 @@
       .strike-layer { display: none !important; }
       .stem { height: auto; }
       .stem-sticky { position: static; height: auto; padding: 96px 0; }
+      .manifesto-track { height: auto; }
+      .manifesto-sticky { position: static; min-height: 0; padding: 96px 0; }
       .app-wave i { transform: scaleY(0.14) !important; }
       .dismissed-line { opacity: 1 !important; }
     </style>
   </noscript>
 
-  <script src="app.js?v=20261218-4" defer></script>
+  <script src="app.js?v=20261219-1" defer></script>
 </body>
 </html>
