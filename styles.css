@@ -505,7 +505,7 @@ html[lang="zh-CN"] .opt-tail {
   justify-content: center;
   align-items: center;
   min-height: 0;
-  perspective: 1400px;
+  perspective: 1200px;
 }
 
 /* Pre-rendered glow for phones: static radial gradient instead of a live
@@ -544,13 +544,13 @@ html[lang="zh-CN"] .opt-tail {
   will-change: transform, opacity;
 }
 
-/* Initial pose: a restrained 9deg lean-back around the bottom edge. app.js
+/* Initial pose: a restrained 18deg lean-back around the bottom edge. app.js
    interpolates rotateX + translate3d + scale + opacity with rAF (transition:
    none); on landing inline styles are cleared and .is-entered returns the card
    to a flat static layer. */
 .js .app-window {
   opacity: 0;
-  transform: translate3d(0, 20px, 0) rotateX(9deg) scale(0.96);
+  transform: translate3d(0, 26px, 0) rotateX(18deg) scale(0.95);
   transition: none;
 }
 
