@@ -452,14 +452,38 @@
   var mobileMenu = document.getElementById('mobileMenu');
   var siteHeader = document.getElementById('siteHeader');
 
-  /* Trailing full-width Chinese period in centered headings: wrap it in a
-     negative-margin span so optical centering works on wrapped lines too. */
+  /* Trailing full-width Chinese period on centered headings: wrap it in a
+     negative-margin span ONLY when the heading renders on a single line, so
+     wrapped multi-line titles keep each line's visual balance intact. */
+  function revealLineCount(el) {
+    var range = document.createRange();
+    range.selectNodeContents(el);
+    var rects = range.getClientRects();
+    var tops = [];
+    for (var i = 0; i < rects.length; i += 1) {
+      var rect = rects[i];
+      if (rect.width < 1 || rect.height < 1) continue;
+      var seen = false;
+      for (var j = 0; j < tops.length; j += 1) {
+        if (Math.abs(tops[j] - rect.top) < 2) { seen = true; break; }
+      }
+      if (!seen) tops.push(rect.top);
+    }
+    return tops.length;
+  }
+
   function applyOpticalPunctuation() {
     var nodes = $$('.section-title, .section-sub, .manifesto-headline, .closing-title, .notfound-title, .notfound-sub, .download-sub, .hero-tagline [data-i18n]');
     for (var i = 0; i < nodes.length; i += 1) {
       var el = nodes[i];
+      if (!el) continue;
       var text = el.textContent || '';
+      if (el.querySelector && el.querySelector('.opt-tail')) {
+        el.textContent = text;
+        text = el.textContent || '';
+      }
       if (currentLang !== 'zh' || text.charAt(text.length - 1) !== '。') continue;
+      if (revealLineCount(el) !== 1) continue;
       el.textContent = text.slice(0, -1);
       var tail = document.createElement('span');
       tail.className = 'opt-tail';
@@ -2056,6 +2080,7 @@
 
   window.addEventListener('scroll', requestUpdate, { passive: true });
   window.addEventListener('resize', function () {
+    applyOpticalPunctuation();
     layoutDirty = true;
     layoutFormula();
     requestUpdate();
@@ -2066,6 +2091,7 @@
   });
 
   function relayout() {
+    applyOpticalPunctuation();
     layoutDirty = true;
     layoutFormula();
     requestUpdate();

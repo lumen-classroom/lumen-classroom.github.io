@@ -420,6 +420,7 @@ html[lang="en"] .lang-en {
 }
 
 .section-title {
+  padding-right: 0.035em;
   font-size: var(--fs-section);
   font-weight: 600;
   line-height: 1.06;
@@ -436,12 +437,19 @@ html[lang="en"] .lang-en {
   color: var(--muted);
 }
 
-/* Optical centering for a trailing full-width Chinese period: the glyph stays
-   in place while the negative inline margin removes its trailing blank from
-   the centering measurement, so the visible ink sits on the true centre. */
+/* Optical centering for a trailing full-width Chinese period on single-line
+   centered headings: the negative inline margin removes the half-em blank
+   after the stop from the centering measurement without over-pushing right. */
 html[lang="zh-CN"] .opt-tail {
   display: inline-block;
-  margin-right: -0.72em;
+  margin-right: -0.45em;
+}
+
+/* When the trailing period already carries the optical correction, skip the
+   letter-spacing padding compensation on that same line. */
+html[lang="zh-CN"] .section-title:has(.opt-tail),
+html[lang="zh-CN"] .closing-title:has(.opt-tail) {
+  padding-right: 0;
 }
 
 /* Hero: one natural screen, static flow on every device. The window zooms in
@@ -475,6 +483,7 @@ html[lang="zh-CN"] .opt-tail {
 
 .hero-title {
   margin: 0;
+  padding-right: 0.05em;
   font-size: var(--fs-hero);
   font-weight: 600;
   line-height: 0.92;
@@ -1866,6 +1875,7 @@ html[lang="zh-CN"] .opt-tail {
 
 .manifesto-headline {
   margin: 0 auto;
+  padding-right: 0.035em;
   max-width: 16em;
   font-size: var(--fs-section);
   font-weight: 600;
@@ -2029,9 +2039,11 @@ html[lang="zh-CN"] .opt-tail {
 
 .faq-head {
   margin-bottom: 32px;
+  text-align: center;
 }
 
 .faq-title {
+  padding-right: 0.03em;
   font-size: 44px;
   font-weight: 600;
   line-height: 1.1;
@@ -2131,6 +2143,7 @@ html[lang="zh-CN"] .opt-tail {
 
 .closing-title {
   max-width: 14em;
+  padding-right: 0.035em;
   font-size: var(--fs-section);
   font-weight: 600;
   line-height: 1.08;
@@ -2719,12 +2732,12 @@ html.is-lang-fading body {
   }
 
   .section-head {
-    text-align: left;
+    text-align: center;
   }
 
   .section-sub {
-    margin-left: 0;
-    margin-right: 0;
+    margin-left: auto;
+    margin-right: auto;
     font-size: var(--fs-body);
   }
 
@@ -2771,7 +2784,7 @@ html.is-lang-fading body {
   }
 
   .stem-head {
-    text-align: left;
+    text-align: center;
   }
 
   .stem-spoken {
