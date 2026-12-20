@@ -452,6 +452,11 @@ html[lang="zh-CN"] .closing-title:has(.opt-tail) {
   padding-right: 0;
 }
 
+/* Keep a natural breath between the Chinese period and the following star. */
+html[lang="zh-CN"] .hero-tagline .star {
+  margin-left: 0.1em;
+}
+
 /* Hero: one natural screen, static flow on every device. The window zooms in
    once on page open (pure rAF: translate3d + scale + opacity in app.js). */
 .hero {
@@ -483,7 +488,9 @@ html[lang="zh-CN"] .closing-title:has(.opt-tail) {
 
 .hero-title {
   margin: 0;
-  padding-right: 0.05em;
+  /* Negative tracking + optical left nudge: shifts the Lumen wordmark ~6px
+     left on desktop (proportionally less on phones). */
+  padding-right: 0.15em;
   font-size: var(--fs-hero);
   font-weight: 600;
   line-height: 0.92;
@@ -492,6 +499,8 @@ html[lang="zh-CN"] .closing-title:has(.opt-tail) {
 }
 
 .hero-tagline {
+  position: relative;
+  left: -0.3em;
   max-width: 32em;
   margin: 16px auto 0;
   font-size: var(--fs-body);
