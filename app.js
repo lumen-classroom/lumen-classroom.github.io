@@ -604,48 +604,42 @@
     siteHeader.classList.toggle('is-scrolled', scrolled);
   }
 
-  /* Grouped fade-rise: triggered the moment a group nears the viewport bottom
-     (+80px), then each item plays its short GPU-only transform/opacity reset. */
-  var staggerRecords = $$('[data-stagger-group]').map(function (group) {
+  /* Apple StaggeredFadeIn ("Set to stunning."): every [data-stagger-item] is
+     observed on its own with threshold 0.01 and a -6% bottom margin, so it
+     starts the moment it peeks into the viewport and the user watches the full
+     36px rise. Side-by-side siblings that enter in the same frame are staggered
+     by 0.12s (0.07s inside the FAQ list); each item plays once and stays. */
+  var STAGGER_STEP = 0.12;
+  var STAGGER_FAQ_STEP = 0.07;
+  var staggerGroups = $$('[data-stagger-group]');
+  var staggerItems = $$('[data-stagger-item]').map(function (item) {
+    var group = item.closest ? item.closest('[data-stagger-group]') : null;
+    var groupIndex = group ? staggerGroups.indexOf(group) : -1;
     return {
-      group: group,
-      items: $$('[data-stagger-item]', group),
+      item: item,
+      groupIndex: groupIndex,
+      step: group && group.classList.contains('faq-list') ? STAGGER_FAQ_STEP : STAGGER_STEP,
       top: 0,
       triggered: false
     };
   });
   var staggerObserver = null;
-  var STAGGER_STEP = 0.07;
-  var STAGGER_FAQ_STEP = 0.04;
-  var STAGGER_MAX_DELAY = 0.24;
 
-  function triggerStagger(record) {
+  function triggerStagger(record, delay) {
     if (!record || record.triggered) return;
     record.triggered = true;
-    if (staggerObserver) staggerObserver.unobserve(record.group);
-    var group = record.group;
-    var items = record.items;
-    if (!items.length) { group.classList.add('is-in'); return; }
-    var step = group.classList.contains('faq-list') && items.length > 4 ? STAGGER_FAQ_STEP : STAGGER_STEP;
-    group.classList.add('is-in');
-    for (var i = 0; i < items.length; i += 1) {
-      var item = items[i];
-      var delay = Math.min(STAGGER_MAX_DELAY, Math.round(i * step * 1000) / 1000);
-      item.style.setProperty('--stagger-delay', delay + 's');
-      item.classList.add('is-in');
-    }
+    if (staggerObserver) staggerObserver.unobserve(record.item);
+    var wait = Math.max(0, Math.round((delay || 0) * 1000) / 1000);
+    if (wait > 0) record.item.style.setProperty('--stagger-delay', wait + 's');
+    else record.item.style.removeProperty('--stagger-delay');
+    record.item.classList.add('is-in');
   }
 
   function showAllStagger() {
-    for (var i = 0; i < staggerRecords.length; i += 1) {
-      var record = staggerRecords[i];
-      record.triggered = true;
-      if (staggerObserver) staggerObserver.unobserve(record.group);
-      record.group.classList.add('is-in');
-      for (var j = 0; j < record.items.length; j += 1) {
-        record.items[j].style.removeProperty('--stagger-delay');
-        record.items[j].classList.add('is-in');
-      }
+    for (var i = 0; i < staggerItems.length; i += 1) {
+      staggerItems[i].triggered = true;
+      staggerItems[i].item.style.removeProperty('--stagger-delay');
+      staggerItems[i].item.classList.add('is-in');
     }
     if (staggerObserver) {
       staggerObserver.disconnect();
@@ -655,20 +649,25 @@
 
   if (reduceMotion || isCapture || !('IntersectionObserver' in window)) {
     showAllStagger();
-  } else if (staggerRecords.length) {
+  } else if (staggerItems.length) {
     staggerObserver = new IntersectionObserver(function (entries) {
+      var batch = {};
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
-        for (var i = 0; i < staggerRecords.length; i += 1) {
-          if (staggerRecords[i].group === entry.target) {
-            triggerStagger(staggerRecords[i]);
-            break;
-          }
+        for (var i = 0; i < staggerItems.length; i += 1) {
+          var record = staggerItems[i];
+          if (record.item !== entry.target) continue;
+          if (record.triggered) return;
+          var slot = record.groupIndex;
+          var count = batch[slot] || 0;
+          batch[slot] = count + 1;
+          triggerStagger(record, count * record.step);
+          return;
         }
       });
-    }, { threshold: 0, rootMargin: '0px 0px 80px 0px' });
-    for (var si = 0; si < staggerRecords.length; si += 1) {
-      staggerObserver.observe(staggerRecords[si].group);
+    }, { threshold: 0.01, rootMargin: '0px 0px -6% 0px' });
+    for (var si = 0; si < staggerItems.length; si += 1) {
+      staggerObserver.observe(staggerItems[si].item);
     }
   }
 
@@ -1849,10 +1848,14 @@
     }
   }
 
-  function updateManifesto(scrollY) {
+  function updateManifesto(scrollY, viewportH) {
     if (!manifestoTrack || !manifestoSticky || reduceMotion || isCapture) return;
     if (!metrics.manifestoTravel || metrics.manifestoTravel <= 0) return;
-    var p = clamp((scrollY - metrics.manifestoTop) / metrics.manifestoTravel, 0, 1);
+    var top = metrics.manifestoTop - scrollY;
+    var bottom = top + metrics.manifestoHeight;
+    /* Only touch the paragraph while the manifesto is near the viewport. */
+    if (top >= viewportH + 100 || bottom <= -100) return;
+    var p = clamp((-top) / metrics.manifestoTravel, 0, 1);
     renderManifesto(p, false);
   }
 
@@ -1922,6 +1925,7 @@
     stemHeight: 0,
     stemTotal: 0,
     manifestoTop: 0,
+    manifestoHeight: 0,
     manifestoTravel: 0
   };
 
@@ -1943,22 +1947,14 @@
     if (manifestoTrack && manifestoSticky) {
       var manifestoBox = manifestoTrack.getBoundingClientRect();
       metrics.manifestoTop = manifestoBox.top + window.scrollY;
+      metrics.manifestoHeight = manifestoBox.height;
       metrics.manifestoTravel = manifestoTrack.offsetHeight - manifestoSticky.offsetHeight;
     }
     if (staggerObserver) {
-      for (var gi = 0; gi < staggerRecords.length; gi += 1) {
-        var staggerRecord = staggerRecords[gi];
-        var groupTop = staggerRecord.group.getBoundingClientRect().top + window.scrollY;
-        /* A section with a single reveal group (report, closing, …) is
-           triggered from the section's own top edge, so its large top
-           padding can never hold the content back until the user scrolls
-           past a band of empty space. */
-        var section = staggerRecord.group.closest ? staggerRecord.group.closest('section') : null;
-        if (section && section.querySelectorAll('[data-stagger-group]').length === 1) {
-          var sectionTop = section.getBoundingClientRect().top + window.scrollY;
-          if (sectionTop < groupTop) groupTop = sectionTop;
-        }
-        staggerRecord.top = groupTop;
+      for (var gi = 0; gi < staggerItems.length; gi += 1) {
+        var staggerRecord = staggerItems[gi];
+        if (staggerRecord.triggered) continue;
+        staggerRecord.top = staggerRecord.item.getBoundingClientRect().top + window.scrollY;
       }
     }
     layoutDirty = false;
@@ -1980,14 +1976,20 @@
     applyHeader(scrollY > 4);
     updateHero(heroRect, viewportH);
     updateStem(stemRect, viewportH);
-    updateManifesto(scrollY);
+    updateManifesto(scrollY, viewportH);
     if (staggerObserver && !reduceMotion && !isCapture) {
-      var triggerY = viewportH + 80;
-      for (var gi = 0; gi < staggerRecords.length; gi += 1) {
-        var staggerRecord = staggerRecords[gi];
-        if (!staggerRecord.triggered && staggerRecord.top - scrollY < triggerY) {
-          triggerStagger(staggerRecord);
-        }
+      var triggerY = viewportH * 0.94;
+      var batch = {};
+      for (var gi = 0; gi < staggerItems.length; gi += 1) {
+        var staggerRecord = staggerItems[gi];
+        if (staggerRecord.triggered) continue;
+        if (staggerRecord.top - scrollY >= triggerY) continue;
+        /* Same-frame siblings keep the 0.12s / 0.07s stagger even when this
+           cached fallback wins the race against the observer callback. */
+        var slot = staggerRecord.groupIndex;
+        var count = batch[slot] || 0;
+        batch[slot] = count + 1;
+        triggerStagger(staggerRecord, count * staggerRecord.step);
       }
     }
   }
