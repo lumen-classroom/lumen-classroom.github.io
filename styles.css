@@ -442,6 +442,8 @@ html[lang="en"] .lang-en {
 
 /* Hero */
 .hero {
+  position: relative;
+  z-index: 1;
   background: var(--white);
 }
 
@@ -450,6 +452,9 @@ html[lang="en"] .lang-en {
   height: 280svh;
 }
 
+/* No vertical clipping: the rounded bottom corners and the 56px soft shadow
+   of .app-window must stay fully visible at scale(1). Bottom padding (96px)
+   reserves room for the shadow (24px offset + 56px blur) inside the stage. */
 .hero-sticky {
   position: sticky;
   top: var(--nav-h);
@@ -459,8 +464,8 @@ html[lang="en"] .lang-en {
   align-items: center;
   justify-content: center;
   gap: 24px;
-  padding: 20px 0 36px;
-  overflow: clip;
+  padding: 12px 0 96px;
+  overflow: visible;
 }
 
 .hero-intro {
@@ -510,8 +515,8 @@ html[lang="en"] .lang-en {
   content: "";
   display: none;
   position: absolute;
-  left: -12%;
-  right: -12%;
+  left: 0;
+  right: 0;
   top: -6%;
   bottom: -16%;
   z-index: 0;
@@ -522,7 +527,9 @@ html[lang="en"] .lang-en {
 /* App window */
 .app-window {
   position: relative;
-  width: min(var(--container), calc(100% - 64px), calc((100svh - 300px) * 1.9));
+  /* Height = 100svh - 354px keeps intro + gap + window comfortably above the
+     96px shadow reserve on 750-900px laptop viewports. */
+  width: min(var(--container), calc(100% - 64px), calc((100svh - 354px) * 1.9));
   aspect-ratio: 1.9 / 1;
   display: flex;
   flex-direction: column;
@@ -2456,7 +2463,7 @@ html.is-lang-fading body {
 
 @media (max-width: 1020px) {
   .app-window {
-    width: min(calc(100% - 48px), calc((100svh - 260px) * 1.6));
+    width: min(calc(100% - 48px), calc((100svh - 354px) * 1.6));
     aspect-ratio: 1.6 / 1;
   }
 
@@ -2594,7 +2601,7 @@ html.is-lang-fading body {
 
   .hero-sticky {
     gap: 20px;
-    padding: 12px 0 24px;
+    padding: 12px 0 96px;
   }
 
   .hero-intro {
@@ -3015,7 +3022,7 @@ html.is-lang-fading body {
 
 @media (max-height: 780px) and (min-width: 901px) {
   .app-window {
-    width: min(calc(100% - 48px), calc((100svh - 270px) * 1.6));
+    width: min(calc(100% - 48px), calc((100svh - 354px) * 1.6));
     aspect-ratio: 1.6 / 1;
   }
 
@@ -3235,7 +3242,7 @@ html.capture-mode [data-stagger-item] {
       position: sticky;
       top: var(--nav-h);
       height: calc(100svh - var(--nav-h));
-      padding: 12px 0 24px;
+      padding: 12px 0 88px;
     }
 
     .hero-window-stage {
