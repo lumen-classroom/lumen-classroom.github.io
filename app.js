@@ -922,7 +922,7 @@
   var heroIntroStart = 0;
   var heroIntroRunning = false;
   var heroIntroDone = false;
-  var HERO_INTRO_MS = 1500;
+  var HERO_INTRO_MS = 2100;
   var HERO_INTRO_Y = 26;
   var HERO_INTRO_ROTATE = 18;
   var HERO_INTRO_SCALE = 0.95;
@@ -1296,7 +1296,7 @@
       });
   }
 
-  /* Hero one-shot stand-up (pure rAF, no CSS transition): ~1500ms easeOutQuart
+  /* Hero one-shot stand-up (pure rAF, no CSS transition): ~2100ms easeOutCubic
      from translate3d(0, 26px, 0) rotateX(18deg) scale(0.95) opacity 0 around
      the bottom edge to the flat identity pose. On landing, clear inline
      styles + will-change and start the in-window caption / waveform demo. */
@@ -1328,7 +1328,7 @@
       return;
     }
     var t = elapsed > 0 ? elapsed / HERO_INTRO_MS : 0;
-    var eased = 1 - Math.pow(1 - t, 4); /* easeOutQuart */
+    var eased = 1 - Math.pow(1 - t, 3); /* easeOutCubic */
     var y = HERO_INTRO_Y * (1 - eased);
     var rot = HERO_INTRO_ROTATE * (1 - eased);
     var scale = HERO_INTRO_SCALE + (1 - HERO_INTRO_SCALE) * eased;
