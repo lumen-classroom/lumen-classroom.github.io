@@ -1807,72 +1807,57 @@
 
   }
 
-  /* Manifesto: pinned statement, body copy splits into word/character spans
-     and lights up from the top-left as the track scrolls. Only opacity is
-     written, and only for the few spans inside the soft transition band. */
+  /* Manifesto: pinned statement. The body copy is grouped into a handful of
+     sentence blocks (<= 6), each painted with a gradient-clipped text fill.
+     Scrolling only writes ONE CSS variable (--reveal-p = 0..1) on the
+     paragraph; per-block gradients derive their own progress in CSS. */
   var manifesto = document.getElementById('manifesto');
   var manifestoTrack = manifesto ? $('.manifesto-track', manifesto) : null;
   var manifestoSticky = manifesto ? $('.manifesto-sticky', manifesto) : null;
   var manifestoBody = manifesto ? $('.manifesto-body', manifesto) : null;
-  var manifestoSpans = [];
-  var manifestoOpacity = [];
+  var manifestoChunks = [];
   var manifestoP = 0;
-  var REVEAL_BASE = 0.3;
-  var REVEAL_BAND = 0.06;
+  var REVEAL_MAX_CHUNKS = 6;
 
   function splitRevealText(el, text) {
     if (!el) return;
-    // split into characters for CJK, words for English/French.
-    var str = String(text == null ? '' : text);
-    var useChars = currentLang === 'zh';
-    var parts;
-    if (useChars && typeof Array.from === 'function') {
-      parts = Array.from(str);
-    } else if (useChars) {
-      parts = str.split('');
-    } else {
-      parts = str.split(/(\s+)/);
+    var str = String(text == null ? '' : text).trim();
+    var raw = str.match(/[^。！？；.!?;]+[。！？；.!?;]*\s*/g) || [str];
+    var parts = [];
+    for (var r = 0; r < raw.length; r += 1) {
+      var piece = raw[r].replace(/^\s+|\s+$/g, '');
+      if (piece) parts.push(piece);
+    }
+    if (!parts.length) parts = [str];
+    if (parts.length > REVEAL_MAX_CHUNKS) {
+      var joiner = currentLang === 'zh' ? '' : ' ';
+      var head = parts.slice(0, REVEAL_MAX_CHUNKS - 1);
+      head.push(parts.slice(REVEAL_MAX_CHUNKS - 1).join(joiner));
+      parts = head;
     }
     el.textContent = '';
     var frag = document.createDocumentFragment();
-    var spans = [];
+    var chunks = [];
     for (var i = 0; i < parts.length; i += 1) {
-      var part = parts[i];
-      if (!part) continue;
-      if (/^\s+$/.test(part)) {
-        frag.appendChild(document.createTextNode(part));
-        continue;
-      }
-      var span = document.createElement('span');
-      span.className = 'rw';
-      span.textContent = part;
-      frag.appendChild(span);
-      spans.push(span);
+      var chunk = document.createElement('span');
+      chunk.className = 'reveal-chunk';
+      chunk.style.setProperty('--chunk', String(i));
+      chunk.textContent = parts[i];
+      frag.appendChild(chunk);
+      chunks.push(chunk);
     }
     el.appendChild(frag);
-    manifestoSpans = spans;
-    manifestoOpacity = [];
+    el.style.setProperty('--chunks', String(parts.length));
+    manifestoChunks = chunks;
     renderManifesto(manifestoP, true);
   }
 
   function renderManifesto(p, force) {
-    if (!manifestoSpans.length) return;
+    if (!manifestoBody || !manifestoChunks.length) return;
     if (!force && p === manifestoP) return;
     manifestoP = p;
     if (reduceMotion || isCapture) return;
-    var n = manifestoSpans.length;
-    var lead = REVEAL_BAND / 2;
-    for (var i = 0; i < n; i += 1) {
-      var center = (i + 0.5) / n;
-      var t = ((p * (1 + REVEAL_BAND) - lead) - center) / REVEAL_BAND + 0.5;
-      if (t <= 0) t = 0;
-      else if (t >= 1) t = 1;
-      var eased = t * t * (3 - 2 * t);
-      var value = Math.round((REVEAL_BASE + (1 - REVEAL_BASE) * eased) * 1000) / 1000;
-      if (manifestoOpacity[i] === value) continue;
-      manifestoOpacity[i] = value;
-      manifestoSpans[i].style.opacity = String(value);
-    }
+    manifestoBody.style.setProperty('--reveal-p', p.toFixed(4));
   }
 
   function updateManifesto(scrollY, viewportH) {
@@ -2115,7 +2100,6 @@
       updateAll();
     } else {
       manifestoP = -1;
-      manifestoOpacity = [];
       layoutDirty = true;
       requestUpdate();
     }

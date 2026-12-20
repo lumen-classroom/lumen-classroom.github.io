@@ -131,7 +131,6 @@ ul {
 h1,
 h2,
 h3 {
-  text-wrap: balance;
 }
 
 ::selection {
@@ -427,7 +426,6 @@ html[lang="en"] .lang-en {
   line-height: 1.06;
   letter-spacing: -0.035em;
   color: var(--ink);
-  text-wrap: balance;
   overflow-wrap: break-word;
 }
 
@@ -437,24 +435,22 @@ html[lang="en"] .lang-en {
   font-size: var(--fs-body);
   line-height: 1.5;
   color: var(--muted);
-  text-wrap: pretty;
 }
 
 /* Hero */
 .hero {
-  position: relative;
-  z-index: 1;
   background: var(--white);
 }
 
+/* Compact track: once the 100svh sticky stage has travelled its ~80svh the
+   next section arrives right away (no long stretch of empty white). */
 .hero-scroll {
   position: relative;
-  height: 280svh;
+  height: 180svh;
 }
 
-/* No vertical clipping: the rounded bottom corners and the 56px soft shadow
-   of .app-window must stay fully visible at scale(1). Bottom padding (96px)
-   reserves room for the shadow (24px offset + 56px blur) inside the stage. */
+/* overflow stays visible so the card's rounded corners and soft shadow are
+   never hard-clipped; horizontal bleed is kept local to the stage pseudo. */
 .hero-sticky {
   position: sticky;
   top: var(--nav-h);
@@ -464,7 +460,7 @@ html[lang="en"] .lang-en {
   align-items: center;
   justify-content: center;
   gap: 24px;
-  padding: 12px 0 96px;
+  padding: 20px 0 36px;
   overflow: visible;
 }
 
@@ -489,7 +485,6 @@ html[lang="en"] .lang-en {
   font-size: var(--fs-body);
   line-height: 1.5;
   color: var(--muted);
-  text-wrap: balance;
 }
 
 .star {
@@ -527,9 +522,7 @@ html[lang="en"] .lang-en {
 /* App window */
 .app-window {
   position: relative;
-  /* Height = 100svh - 354px keeps intro + gap + window comfortably above the
-     96px shadow reserve on 750-900px laptop viewports. */
-  width: min(var(--container), calc(100% - 64px), calc((100svh - 354px) * 1.9));
+  width: min(var(--container), calc(100% - 64px), calc((100svh - 300px) * 1.9));
   aspect-ratio: 1.9 / 1;
   display: flex;
   flex-direction: column;
@@ -1030,7 +1023,6 @@ html[lang="en"] .lang-en {
   font-size: 16px;
   line-height: 1.5;
   color: var(--app-ink);
-  text-wrap: pretty;
   overflow-wrap: break-word;
 }
 
@@ -1042,7 +1034,6 @@ html[lang="en"] .lang-en {
   font-weight: 500;
   line-height: 1.5;
   color: var(--app-muted);
-  text-wrap: pretty;
   overflow-wrap: break-word;
 }
 
@@ -1149,7 +1140,6 @@ html[lang="en"] .lang-en {
   line-height: 1.25;
   letter-spacing: -0.025em;
   color: var(--ink);
-  text-wrap: pretty;
   overflow-wrap: break-word;
 }
 
@@ -1161,7 +1151,6 @@ html[lang="en"] .lang-en {
   line-height: 1.35;
   letter-spacing: -0.02em;
   color: var(--muted);
-  text-wrap: pretty;
   overflow-wrap: break-word;
 }
 
@@ -1236,7 +1225,7 @@ html[lang="en"] .lang-en {
   justify-content: center;
   gap: 24px;
   padding: 32px var(--gutter);
-  overflow: clip;
+  overflow: visible;
 }
 
 .stem-head {
@@ -1267,7 +1256,6 @@ html[lang="en"] .lang-en {
   letter-spacing: -0.015em;
   color: var(--muted);
   text-align: center;
-  text-wrap: balance;
 }
 
 /* Locked stage: spoken line, simple form and fraction are stacked in the same
@@ -1608,7 +1596,6 @@ html[lang="en"] .lang-en {
   font-size: 20px;
   line-height: 1.5;
   color: var(--app-ink);
-  text-wrap: pretty;
   overflow-wrap: break-word;
 }
 
@@ -1619,7 +1606,6 @@ html[lang="en"] .lang-en {
   font-weight: 500;
   line-height: 1.5;
   color: var(--app-muted);
-  text-wrap: pretty;
   overflow-wrap: break-word;
 }
 
@@ -1692,7 +1678,6 @@ html[lang="en"] .lang-en {
   line-height: 1.2;
   letter-spacing: -0.025em;
   color: var(--ink);
-  text-wrap: balance;
 }
 
 .report-meta {
@@ -1743,7 +1728,6 @@ html[lang="en"] .lang-en {
   font-size: 16px;
   line-height: 1.55;
   color: var(--ink);
-  text-wrap: pretty;
 }
 
 .report-block li::before {
@@ -1825,7 +1809,6 @@ html[lang="en"] .lang-en {
   font-size: 17px;
   line-height: 1.6;
   color: var(--muted);
-  text-wrap: pretty;
 }
 
 /* Apple-style pinned manifesto: the sticky stage stays centered while the
@@ -1849,7 +1832,7 @@ html[lang="en"] .lang-en {
   align-items: center;
   justify-content: center;
   padding: calc(var(--nav-h) + 32px) var(--gutter) 48px;
-  overflow: clip;
+  overflow: visible;
 }
 
 .manifesto-inner {
@@ -1875,20 +1858,36 @@ html[lang="en"] .lang-en {
   line-height: 1.08;
   letter-spacing: -0.035em;
   color: var(--ink);
-  text-wrap: balance;
 }
 
 .manifesto-body {
+  --reveal-p: 0;
   margin: 28px auto 0;
   max-width: 30em;
   font-size: var(--fs-body);
   line-height: 1.65;
   color: var(--ink);
-  text-wrap: pretty;
 }
 
-.manifesto-body .rw {
-  opacity: 0.3;
+/* Sentence-sized blocks (<= 6) light up in reading order; one inherited
+   --reveal-p drives every gradient, so a scroll frame writes one variable. */
+.manifesto-body .reveal-chunk {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  color: var(--ink);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .js .manifesto-body .reveal-chunk {
+    --local: clamp(0, calc(var(--reveal-p, 0) * var(--chunks, 1) - var(--chunk, 0)), 1);
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    background-image: linear-gradient(90deg, #1d1d1f calc(var(--local) * 112% - 12%), #b8b8bd calc(var(--local) * 112%));
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
 }
 
 /* Glow */
@@ -1938,7 +1937,6 @@ html[lang="en"] .lang-en {
   line-height: 1.3;
   letter-spacing: -0.02em;
   color: var(--ink);
-  text-wrap: balance;
 }
 
 .glow-card p {
@@ -1947,7 +1945,6 @@ html[lang="en"] .lang-en {
   font-size: 17px;
   line-height: 1.6;
   color: var(--muted);
-  text-wrap: pretty;
 }
 
 .glow-platforms {
@@ -2104,7 +2101,6 @@ html[lang="en"] .lang-en {
   font-size: 17px;
   line-height: 1.65;
   color: var(--muted);
-  text-wrap: pretty;
 }
 
 /* Closing */
@@ -2126,7 +2122,6 @@ html[lang="en"] .lang-en {
   line-height: 1.08;
   letter-spacing: -0.035em;
   color: var(--ink);
-  text-wrap: balance;
 }
 
 .btn {
@@ -2228,7 +2223,6 @@ html[lang="en"] .lang-en {
   line-height: 1.06;
   letter-spacing: -0.035em;
   color: var(--ink);
-  text-wrap: balance;
   overflow-wrap: break-word;
 }
 
@@ -2345,7 +2339,6 @@ html[lang="en"] .lang-en {
   font-size: var(--fs-small);
   line-height: 1.5;
   color: var(--muted);
-  text-wrap: balance;
 }
 
 .download-note {
@@ -2353,7 +2346,6 @@ html[lang="en"] .lang-en {
   font-size: var(--fs-micro);
   line-height: 1.5;
   color: var(--muted);
-  text-wrap: balance;
 }
 
 .download-ios-note {
@@ -2369,6 +2361,8 @@ html[lang="en"] .lang-en {
 .js [data-stagger-item] {
   opacity: 0;
   transform: translate3d(0, 36px, 0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
   transition: transform 0.85s cubic-bezier(0.455, 0.03, 0.515, 0.955) var(--stagger-delay, 0s), opacity 1.0s cubic-bezier(0.455, 0.03, 0.515, 0.955) var(--stagger-delay, 0s);
 }
 
@@ -2463,7 +2457,7 @@ html.is-lang-fading body {
 
 @media (max-width: 1020px) {
   .app-window {
-    width: min(calc(100% - 48px), calc((100svh - 354px) * 1.6));
+    width: min(calc(100% - 48px), calc((100svh - 260px) * 1.6));
     aspect-ratio: 1.6 / 1;
   }
 
@@ -2601,7 +2595,7 @@ html.is-lang-fading body {
 
   .hero-sticky {
     gap: 20px;
-    padding: 12px 0 96px;
+    padding: 12px 0 24px;
   }
 
   .hero-intro {
@@ -2613,7 +2607,7 @@ html.is-lang-fading body {
   }
 
   .hero-scroll {
-    height: 240svh;
+    height: 180svh;
   }
 
   .app-window {
@@ -3022,7 +3016,7 @@ html.is-lang-fading body {
 
 @media (max-height: 780px) and (min-width: 901px) {
   .app-window {
-    width: min(calc(100% - 48px), calc((100svh - 354px) * 1.6));
+    width: min(calc(100% - 48px), calc((100svh - 270px) * 1.6));
     aspect-ratio: 1.6 / 1;
   }
 
@@ -3107,8 +3101,8 @@ html.capture-mode .manifesto-sticky {
   padding: 96px var(--gutter);
 }
 
-html.capture-mode .manifesto-body .rw {
-  opacity: 1 !important;
+html.capture-mode .manifesto-body {
+  --reveal-p: 1 !important;
 }
 
 html.capture-mode .stem-sticky {
@@ -3242,7 +3236,7 @@ html.capture-mode [data-stagger-item] {
       position: sticky;
       top: var(--nav-h);
       height: calc(100svh - var(--nav-h));
-      padding: 12px 0 88px;
+      padding: 12px 0 24px;
     }
 
     .hero-window-stage {
@@ -3330,8 +3324,8 @@ html.capture-mode [data-stagger-item] {
     padding: 96px var(--gutter);
   }
 
-  .manifesto-body .rw {
-    opacity: 1 !important;
+  .manifesto-body {
+    --reveal-p: 1 !important;
   }
 
   .stem-sticky {
@@ -3467,7 +3461,6 @@ html[data-page-lang="en"] .legal-pane[data-doc-lang="zh"] {
   line-height: 1.12;
   letter-spacing: -0.035em;
   color: var(--ink);
-  text-wrap: balance;
 }
 
 .legal-head p {
@@ -3539,7 +3532,6 @@ html[data-page-lang="en"] .legal-pane[data-doc-lang="zh"] {
   line-height: 1.24;
   letter-spacing: -0.022em;
   color: var(--ink);
-  text-wrap: balance;
 }
 
 .legal-doc h3 {
@@ -3557,7 +3549,6 @@ html[data-page-lang="en"] .legal-pane[data-doc-lang="zh"] {
   font-size: 17px;
   line-height: 1.78;
   color: var(--ink);
-  text-wrap: pretty;
   overflow-wrap: break-word;
 }
 
