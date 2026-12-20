@@ -604,6 +604,25 @@
     siteHeader.classList.toggle('is-scrolled', scrolled);
   }
 
+  /* In-page anchors scroll smoothly from JS only; the document itself keeps
+     native Safari trackpad inertia (no global CSS scroll-behavior: smooth). */
+  document.addEventListener('click', function (event) {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var link = event.target && event.target.closest ? event.target.closest('a[href^="#"]') : null;
+    if (!link) return;
+    var href = link.getAttribute('href');
+    if (!href || href.length < 2) return;
+    var target = document.getElementById(href.slice(1));
+    if (!target) return;
+    event.preventDefault();
+    var top = target.getBoundingClientRect().top + window.scrollY - (metrics.navH + 8);
+    if (top < 0) top = 0;
+    if (reduceMotion) window.scrollTo(0, top);
+    else window.scrollTo({ top: top, behavior: 'smooth' });
+    if (window.history && window.history.pushState) window.history.pushState(null, '', href);
+  });
+
   /* Apple StaggeredFadeIn ("Set to stunning."): every [data-stagger-item] is
      observed on its own with threshold 0.01 and a -6% bottom margin, so it
      starts the moment it peeks into the viewport and the user watches the full
@@ -624,10 +643,12 @@
     };
   });
   var staggerObserver = null;
+  var staggerRemaining = staggerItems.length;
 
   function triggerStagger(record, delay) {
     if (!record || record.triggered) return;
     record.triggered = true;
+    if (staggerRemaining > 0) staggerRemaining -= 1;
     if (staggerObserver) staggerObserver.unobserve(record.item);
     var wait = Math.max(0, Math.round((delay || 0) * 1000) / 1000);
     if (wait > 0) record.item.style.setProperty('--stagger-delay', wait + 's');
@@ -641,6 +662,7 @@
       staggerItems[i].item.style.removeProperty('--stagger-delay');
       staggerItems[i].item.classList.add('is-in');
     }
+    staggerRemaining = 0;
     if (staggerObserver) {
       staggerObserver.disconnect();
       staggerObserver = null;
@@ -665,6 +687,10 @@
           return;
         }
       });
+      if (staggerRemaining === 0 && staggerObserver) {
+        staggerObserver.disconnect();
+        staggerObserver = null;
+      }
     }, { threshold: 0.01, rootMargin: '0px 0px -6% 0px' });
     for (var si = 0; si < staggerItems.length; si += 1) {
       staggerObserver.observe(staggerItems[si].item);
@@ -1044,8 +1070,9 @@
     }
     var t = (now - heroTimelineStart) / 1000;
     updateHeroTimeline(t);
-    /* Phones: waveform bars refresh at 30fps instead of every frame. */
-    if (!isMobileHero || now - lastWaveAt >= 32) {
+    /* Waveform bars refresh at ~30fps (roughly every 3rd frame) instead of
+       writing 7 nodes on every rAF tick. */
+    if (now - lastWaveAt >= 32) {
       lastWaveAt = now;
       smoothWave(t);
     }
@@ -1300,11 +1327,11 @@
     var p = clamp((navH - heroRect.top) / total, 0, 1);
     var eased = 1 - Math.pow(1 - clamp(p / 0.62, 0, 1), 3);
 
+    /* 2D compositor-only pose: translate3d + scale, no perspective/rotateX. */
     var scale = 0.85 + 0.15 * eased;
-    var rotate = 7 * (1 - eased);
     var lift = 20 * (1 - eased);
 
-    var nextTransform = 'perspective(1600px) translateY(' + lift.toFixed(2) + 'px) rotateX(' + rotate.toFixed(3) + 'deg) scale(' + scale.toFixed(4) + ')';
+    var nextTransform = 'translate3d(0, ' + lift.toFixed(2) + 'px, 0) scale(' + scale.toFixed(4) + ')';
     if (nextTransform !== heroTransformLast) {
       heroTransformLast = nextTransform;
       heroWindow.style.transform = nextTransform;
@@ -1977,7 +2004,11 @@
     updateHero(heroRect, viewportH);
     updateStem(stemRect, viewportH);
     updateManifesto(scrollY, viewportH);
-    if (staggerObserver && !reduceMotion && !isCapture) {
+    if (staggerObserver && staggerRemaining === 0) {
+      staggerObserver.disconnect();
+      staggerObserver = null;
+    }
+    if (staggerObserver && staggerRemaining > 0 && !reduceMotion && !isCapture) {
       var triggerY = viewportH * 0.94;
       var batch = {};
       for (var gi = 0; gi < staggerItems.length; gi += 1) {
@@ -1990,6 +2021,12 @@
         var count = batch[slot] || 0;
         batch[slot] = count + 1;
         triggerStagger(staggerRecord, count * staggerRecord.step);
+      }
+      /* Once every item has played, the loop is skipped for the rest of the
+         page lifetime (the observer is disconnected on the last trigger). */
+      if (staggerRemaining === 0 && staggerObserver) {
+        staggerObserver.disconnect();
+        staggerObserver = null;
       }
     }
   }
