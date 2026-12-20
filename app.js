@@ -623,13 +623,20 @@
     if (window.history && window.history.pushState) window.history.pushState(null, '', href);
   });
 
-  /* Apple StaggeredFadeIn ("Set to stunning."): every [data-stagger-item] is
-     observed on its own with threshold 0.01 and a -6% bottom margin, so it
-     starts the moment it peeks into the viewport and the user watches the full
-     36px rise. Side-by-side siblings that enter in the same frame are staggered
-     by 0.12s (0.07s inside the FAQ list); each item plays once and stays. */
-  var STAGGER_STEP = 0.12;
+  /* Apple StaggeredFadeIn + WillChange preheat:
+     - A dedicated observer with rootMargin '50% 0px 150% 0px' puts .will-change
+       on every [data-stagger-item] 1.5 viewports before it reaches the screen,
+       and takes it off once the item has played and left 0.5 viewport above.
+     - The trigger observer (rootMargin bottom -10%) plays 30px -> 0 over 700ms
+       and opacity 0 -> 1 over 900ms via Element.animate (fill forwards),
+       commits styles, cancels, then flips .is-in. Same-frame siblings stagger
+       by 150ms (70ms inside the FAQ list). Falls back to CSS transitions. */
+  var STAGGER_STEP = 0.15;
   var STAGGER_FAQ_STEP = 0.07;
+  var STAGGER_DISTANCE = 30;
+  var STAGGER_EASING = 'cubic-bezier(0.455, 0.03, 0.515, 0.955)';
+  var STAGGER_TRANSFORM_MS = 700;
+  var STAGGER_OPACITY_MS = 900;
   var staggerGroups = $$('[data-stagger-group]');
   var staggerItems = $$('[data-stagger-item]').map(function (item) {
     var group = item.closest ? item.closest('[data-stagger-group]') : null;
@@ -639,28 +646,130 @@
       groupIndex: groupIndex,
       step: group && group.classList.contains('faq-list') ? STAGGER_FAQ_STEP : STAGGER_STEP,
       top: 0,
-      triggered: false
+      triggered: false,
+      played: false,
+      inWindow: false,
+      animT: null,
+      animO: null,
+      settleTimer: 0
     };
   });
   var staggerObserver = null;
+  var willChangeObserver = null;
   var staggerRemaining = staggerItems.length;
+  var staggerCanAnimate = typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function';
+
+  function findStaggerRecord(el) {
+    for (var i = 0; i < staggerItems.length; i += 1) {
+      if (staggerItems[i].item === el) return staggerItems[i];
+    }
+    return null;
+  }
+
+  function dropWillChangeIfAway(record) {
+    if (record && record.played && !record.inWindow) record.item.classList.remove('will-change');
+  }
+
+  function finishStagger(record) {
+    if (!record || record.played) return;
+    record.played = true;
+    var item = record.item;
+    item.classList.add('is-in', 'is-waapi');
+    item.style.removeProperty('transform');
+    item.style.removeProperty('opacity');
+    dropWillChangeIfAway(record);
+  }
+
+  function runTransitionFallback(record, delayMs) {
+    record.item.classList.add('is-in');
+    if (record.settleTimer) window.clearTimeout(record.settleTimer);
+    record.settleTimer = window.setTimeout(function () {
+      record.settleTimer = 0;
+      record.played = true;
+      dropWillChangeIfAway(record);
+    }, delayMs + STAGGER_OPACITY_MS + 80);
+  }
 
   function triggerStagger(record, delay) {
     if (!record || record.triggered) return;
     record.triggered = true;
     if (staggerRemaining > 0) staggerRemaining -= 1;
     if (staggerObserver) staggerObserver.unobserve(record.item);
-    var wait = Math.max(0, Math.round((delay || 0) * 1000) / 1000);
+    var delayMs = Math.max(0, Math.round((delay || 0) * 1000));
+    var wait = delayMs / 1000;
     if (wait > 0) record.item.style.setProperty('--stagger-delay', wait + 's');
     else record.item.style.removeProperty('--stagger-delay');
-    record.item.classList.add('is-in');
+
+    if (!staggerCanAnimate) {
+      runTransitionFallback(record, delayMs);
+      return;
+    }
+    var animT;
+    var animO;
+    try {
+      animT = record.item.animate(
+        [{ transform: 'translate3d(0, ' + STAGGER_DISTANCE + 'px, 0)' }, { transform: 'translate3d(0, 0, 0)' }],
+        { duration: STAGGER_TRANSFORM_MS, delay: delayMs, easing: STAGGER_EASING, fill: 'forwards' }
+      );
+      animO = record.item.animate(
+        [{ opacity: 0 }, { opacity: 1 }],
+        { duration: STAGGER_OPACITY_MS, delay: delayMs, easing: STAGGER_EASING, fill: 'forwards' }
+      );
+    } catch (error) {
+      if (animT) animT.cancel();
+      if (animO) animO.cancel();
+      runTransitionFallback(record, delayMs);
+      return;
+    }
+    record.animT = animT;
+    record.animO = animO;
+    Promise.all([animT.finished, animO.finished]).then(function () {
+      if (record.played) return;
+      try {
+        if (animT.commitStyles) animT.commitStyles();
+        if (animO.commitStyles) animO.commitStyles();
+        animT.cancel();
+        animO.cancel();
+      } catch (error) {
+        /* snap to the CSS final state below */
+      }
+      record.animT = null;
+      record.animO = null;
+      finishStagger(record);
+    }, function () {
+      record.animT = null;
+      record.animO = null;
+      finishStagger(record);
+    });
   }
 
   function showAllStagger() {
+    if (willChangeObserver) {
+      willChangeObserver.disconnect();
+      willChangeObserver = null;
+    }
     for (var i = 0; i < staggerItems.length; i += 1) {
-      staggerItems[i].triggered = true;
-      staggerItems[i].item.style.removeProperty('--stagger-delay');
-      staggerItems[i].item.classList.add('is-in');
+      var record = staggerItems[i];
+      if (record.settleTimer) {
+        window.clearTimeout(record.settleTimer);
+        record.settleTimer = 0;
+      }
+      if (record.animT) {
+        try { record.animT.cancel(); } catch (error) { /* already finished */ }
+        record.animT = null;
+      }
+      if (record.animO) {
+        try { record.animO.cancel(); } catch (error) { /* already finished */ }
+        record.animO = null;
+      }
+      record.triggered = true;
+      record.played = true;
+      record.inWindow = false;
+      record.item.style.removeProperty('--stagger-delay');
+      record.item.style.removeProperty('transform');
+      record.item.style.removeProperty('opacity');
+      record.item.classList.remove('will-change');
+      record.item.classList.add('is-in');
     }
     staggerRemaining = 0;
     if (staggerObserver) {
@@ -672,27 +781,47 @@
   if (reduceMotion || isCapture || !('IntersectionObserver' in window)) {
     showAllStagger();
   } else if (staggerItems.length) {
+    /* Preheat window: 0.5 viewport above to 1.5 viewports below. */
+    willChangeObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var record = findStaggerRecord(entry.target);
+        if (!record) return;
+        if (entry.isIntersecting) {
+          record.inWindow = true;
+          if (!record.played) record.item.classList.add('will-change');
+          return;
+        }
+        record.inWindow = false;
+        if (record.played) {
+          record.item.classList.remove('will-change');
+        } else if (entry.boundingClientRect && entry.boundingClientRect.bottom < 0) {
+          /* Fast jump carried it off the top before the trigger fired. */
+          triggerStagger(record, 0);
+        } else {
+          record.item.classList.remove('will-change');
+        }
+      });
+    }, { rootMargin: '50% 0px 150% 0px', threshold: 0 });
+
     staggerObserver = new IntersectionObserver(function (entries) {
       var batch = {};
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
-        for (var i = 0; i < staggerItems.length; i += 1) {
-          var record = staggerItems[i];
-          if (record.item !== entry.target) continue;
-          if (record.triggered) return;
-          var slot = record.groupIndex;
-          var count = batch[slot] || 0;
-          batch[slot] = count + 1;
-          triggerStagger(record, count * record.step);
-          return;
-        }
+        var record = findStaggerRecord(entry.target);
+        if (!record || record.triggered) return;
+        var slot = record.groupIndex;
+        var count = batch[slot] || 0;
+        batch[slot] = count + 1;
+        triggerStagger(record, count * record.step);
       });
       if (staggerRemaining === 0 && staggerObserver) {
         staggerObserver.disconnect();
         staggerObserver = null;
       }
-    }, { threshold: 0.01, rootMargin: '0px 0px -6% 0px' });
+    }, { threshold: 0.01, rootMargin: '0px 0px -10% 0px' });
+
     for (var si = 0; si < staggerItems.length; si += 1) {
+      willChangeObserver.observe(staggerItems[si].item);
       staggerObserver.observe(staggerItems[si].item);
     }
   }
