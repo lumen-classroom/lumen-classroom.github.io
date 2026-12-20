@@ -1,0 +1,18 @@
+# Lumen
+
+> 免费的本机课堂助手，为听外语课的学生提供实时英文字幕与中文翻译。
+> A free, on-device classroom assistant for students attending English-language classes.
+
+## 功能 / Features
+
+- 实时字幕、中文翻译和 Glow 课后复习在本机运行。
+- Live English captions, Chinese translation and Glow review run on your computer.
+- 课堂录音和字幕不上传。Mac 支持 Apple Silicon，Windows 支持 Windows 10 或 11。
+- Classroom audio and captions are not uploaded. Supports Apple Silicon Mac and Windows 10 or 11.
+
+## 页面 / Pages
+
+- [首页 / Home](https://lumen-classroom.github.io/)
+- [下载 / Download](https://lumen-classroom.github.io/download.html)
+- [隐私政策 / Privacy](https://lumen-classroom.github.io/privacy.html)
+- [使用条款 / Terms](https://lumen-classroom.github.io/terms.html)
