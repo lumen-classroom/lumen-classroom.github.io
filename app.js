@@ -45,7 +45,6 @@
       'a11y.window': 'Lumen 课堂界面演示',
       'a11y.liveDemo': '实时字幕演示',
       'a11y.formula': '口述公式转换为 f(x+h) 减 f(x) 再除以 h',
-      'a11y.offlineDemo': '离线运行演示',
       'a11y.reportDemo': '课后报告',
 
       'nav.features': '功能',
@@ -86,7 +85,12 @@
 
       'privacy.title': '录音不出电脑。',
       'privacy.sub': '录音、字幕和翻译都在本机处理和保存，不联网也能上课。',
-      'privacy.screenFoot': '正在接收声音 · 本机识别',
+      'privacy.c1.title': '断网照常上课',
+      'privacy.c1.body': '教室没网或开启飞行模式，实时字幕与翻译依然照常工作。',
+      'privacy.c2.title': '0 字节上传',
+      'privacy.c2.body': '语音识别与翻译全部在本机完成，课堂音频绝不发往外部服务器。',
+      'privacy.c3.title': '只存在你的硬盘',
+      'privacy.c3.body': '录音与笔记只留在你自己的电脑里，不建云端副本，删除即彻底清空。',
 
       'glow.eyebrow': 'Glow 课后学习',
       'glow.title': '它长在课堂字幕里，点一下就能复盘整堂课。',
@@ -179,7 +183,6 @@
       'a11y.window': 'Lumen classroom demo',
       'a11y.liveDemo': 'Live caption demo',
       'a11y.formula': 'Spoken formula converted to f of x plus h minus f of x, divided by h',
-      'a11y.offlineDemo': 'Offline demo',
       'a11y.reportDemo': 'Post-class report',
 
       'nav.features': 'Features',
@@ -220,7 +223,12 @@
 
       'privacy.title': 'Your voice never leaves the laptop.',
       'privacy.sub': 'Audio, captions and translation are processed and saved on this device. Class works with no internet.',
-      'privacy.screenFoot': 'Listening · on-device',
+      'privacy.c1.title': 'Works offline',
+      'privacy.c1.body': 'No Wi-Fi in class, or in Airplane Mode: live captions and translation keep working as usual.',
+      'privacy.c2.title': '0 bytes uploaded',
+      'privacy.c2.body': 'Speech recognition and translation all run on this device. Classroom audio is never sent to an external server.',
+      'privacy.c3.title': 'Stored on your device',
+      'privacy.c3.body': 'Recordings and notes stay only on your own computer. No cloud copy is created, and deleting them clears them completely.',
 
       'glow.eyebrow': 'Glow · After-class learning',
       'glow.title': 'It lives in your class captions. One tap reviews the whole lesson.',
@@ -313,7 +321,6 @@
       'a11y.window': "Démonstration de l'interface de cours Lumen",
       'a11y.liveDemo': 'Démonstration des sous-titres en direct',
       'a11y.formula': 'Formule dictée convertie en f de x plus h moins f de x, divisé par h',
-      'a11y.offlineDemo': 'Démonstration hors ligne',
       'a11y.reportDemo': 'Rapport de cours',
 
       'nav.features': 'Fonctions',
@@ -354,7 +361,12 @@
 
       'privacy.title': "Votre voix ne quitte pas l'ordinateur.",
       'privacy.sub': "L'audio, les sous-titres et la traduction sont traités et enregistrés sur cet appareil. Le cours fonctionne sans Internet.",
-      'privacy.screenFoot': 'Écoute · reconnaissance locale',
+      'privacy.c1.title': 'Fonctionne hors ligne',
+      'privacy.c1.body': "Sans Wi-Fi en classe ou en mode Avion, les sous-titres en direct et la traduction continuent de fonctionner normalement.",
+      'privacy.c2.title': '0 octet envoyé',
+      'privacy.c2.body': "La reconnaissance vocale et la traduction s'exécutent entièrement sur cet appareil. L'audio du cours n'est jamais envoyé à un serveur externe.",
+      'privacy.c3.title': 'Stocké sur votre appareil',
+      'privacy.c3.body': "Les enregistrements et les notes restent uniquement sur votre ordinateur. Aucune copie cloud n'est créée ; en les supprimant, tout est définitivement effacé.",
 
       'glow.eyebrow': 'Glow · Apprentissage après le cours',
       'glow.title': 'Il vit dans les sous-titres du cours. Un clic pour revoir toute la séance.',
@@ -1552,105 +1564,9 @@
     }
   }
 
-  /* Laptop captions */
-  var laptopRoot = document.getElementById('laptopCaption');
-  var laptopLines = parseLines(laptopRoot);
-  var laptopLayers = laptopRoot ? $$('.lap-layer', laptopRoot) : [];
-  var laptopPlayed = false;
-
-  function clearLapLayer(layer) {
-    if (!layer) return;
-    var en = $('.lap-en', layer);
-    var zh = $('.lap-zh', layer);
-    if (en) en.textContent = '';
-    if (zh) zh.textContent = '';
-  }
-
-  function fillLapLayer(layer, line) {
-    if (!layer || !line) return;
-    var en = $('.lap-en', layer);
-    var zh = $('.lap-zh', layer);
-    if (en) en.textContent = line.en;
-    if (zh) zh.textContent = line.zh;
-  }
-
-  function resetLaptop() {
-    laptopLayers.forEach(clearLapLayer);
-    laptopLayers.forEach(function (layer) {
-      layer.classList.remove('is-live');
-    });
-  }
-
-  function fillLaptopFinal() {
-    if (!laptopLayers.length) return;
-    var finalLine = laptopLines[laptopLines.length - 1];
-    if (!finalLine) return;
-    laptopLayers.forEach(clearLapLayer);
-    fillLapLayer(laptopLayers[0], finalLine);
-    laptopLayers[0].classList.add('is-live');
-    laptopLayers[0].removeAttribute('aria-hidden');
-    if (laptopLayers[1]) {
-      laptopLayers[1].classList.remove('is-live');
-      laptopLayers[1].setAttribute('aria-hidden', 'true');
-    }
-  }
-
-  async function playLaptop() {
-    if (laptopPlayed || reduceMotion || isCapture || laptopLayers.length < 2) return;
-    laptopPlayed = true;
-    var token = ++runToken;
-    var a = laptopLayers[0];
-    var b = laptopLayers[1];
-
-    if (laptopLines[0]) {
-      fillLapLayer(a, laptopLines[0]);
-      a.classList.add('is-live');
-    }
-
-    await sleep(2900);
-    if (token !== runToken) return;
-
-    if (laptopLines[1]) {
-      fillLapLayer(b, laptopLines[1]);
-      b.classList.add('is-live');
-      b.removeAttribute('aria-hidden');
-      a.classList.remove('is-live');
-      a.setAttribute('aria-hidden', 'true');
-    }
-
-    await sleep(2900);
-    if (token !== runToken) return;
-
-    if (laptopLines[2]) {
-      fillLapLayer(a, laptopLines[2]);
-      a.classList.add('is-live');
-      a.removeAttribute('aria-hidden');
-      b.classList.remove('is-live');
-      b.setAttribute('aria-hidden', 'true');
-    }
-  }
-
-  if (laptopRoot) {
-    if (reduceMotion || isCapture) {
-      fillLaptopFinal();
-    } else {
-      resetLaptop();
-      var laptopObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          laptopObserver.disconnect();
-          /* Same gate as the live panel: let the laptop card settle first. */
-          afterStaggerSettles(laptopRoot.closest('.laptop-wrap') || laptopRoot.closest('.laptop') || laptopRoot, playLaptop);
-        });
-      }, { threshold: 0.4 });
-      laptopObserver.observe(laptopRoot.closest('.laptop') || laptopRoot);
-    }
-  }
-
   if (reduceMotion) {
     fillHero();
     fillLiveFinal();
-    fillLaptopFinal();
   }
 
   /* STEM scroll scene */
@@ -2136,7 +2052,6 @@
       fillHero();
       setLowWave();
       fillLiveFinal();
-      fillLaptopFinal();
       setStemFinal();
       layoutDirty = true;
       updateAll();

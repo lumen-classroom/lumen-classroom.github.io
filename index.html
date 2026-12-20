@@ -28,7 +28,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=20261219-13">
+  <link rel="stylesheet" href="styles.css?v=20261219-14">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -263,51 +263,42 @@
           <p class="section-sub" data-i18n="privacy.sub" data-stagger-item>录音、字幕和翻译都在本机处理和保存，不联网也能上课。</p>
         </div>
 
-        <div class="laptop-wrap" data-stagger-item>
-          <svg class="offline-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 20h.01" />
-            <path d="M8.5 16.429a5 5 0 0 1 7 0" />
-            <path d="M5 12.859a10 10 0 0 1 5.17-2.69" />
-            <path d="M19 12.859a10 10 0 0 0-2.007-1.523" />
-            <path d="M2 8.82a15 15 0 0 1 4.17-2.65" />
-            <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76" />
-            <line x1="2" y1="2" x2="22" y2="22" />
-          </svg>
+        <div class="privacy-grid" data-stagger-group>
+          <article class="privacy-card" data-stagger-item>
+            <svg class="privacy-icon" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M6 12.5a14.2 14.2 0 0 1 5-3.2" />
+              <path d="M13.5 8.4a14 14 0 0 1 12.5 4.1" />
+              <path d="M9.2 17.2a9.6 9.6 0 0 1 3.3-2.3" />
+              <path d="M17.6 14.1a9.5 9.5 0 0 1 5.2 3.1" />
+              <path d="M12.8 21.6a4.8 4.8 0 0 1 6.4 0" />
+              <circle cx="16" cy="25" r="0.9" fill="currentColor" stroke="none" />
+              <line x1="6" y1="6" x2="26" y2="26" />
+            </svg>
+            <h3 data-i18n="privacy.c1.title">断网照常上课</h3>
+            <p data-i18n="privacy.c1.body">教室没网或开启飞行模式，实时字幕与翻译依然照常工作。</p>
+          </article>
 
-          <div class="laptop" role="group" aria-label="离线运行演示" data-i18n-aria="a11y.offlineDemo">
-            <div class="laptop-screen">
-              <div class="laptop-camera" aria-hidden="true"></div>
-              <div class="laptop-inner">
-                <div class="laptop-top">
-                  <span class="laptop-course" data-i18n="app.course">微积分</span>
-                  <span class="laptop-live"><i aria-hidden="true"></i><span data-i18n="app.live">正在上课</span><span class="laptop-clock">00:42:18</span></span>
-                </div>
+          <article class="privacy-card" data-stagger-item>
+            <svg class="privacy-icon" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M16 20V9.5" />
+              <path d="M12 13.5 16 9.5l4 4" />
+              <path d="M7 19.5v2.2A2.8 2.8 0 0 0 9.8 24.5h12.4a2.8 2.8 0 0 0 2.8-2.8v-2.2" />
+              <line x1="5" y1="5" x2="27" y2="27" />
+            </svg>
+            <h3 data-i18n="privacy.c2.title">0 字节上传</h3>
+            <p data-i18n="privacy.c2.body">语音识别与翻译全部在本机完成，课堂音频绝不发往外部服务器。</p>
+          </article>
 
-                <p class="laptop-list-label" data-i18n="app.captions">课堂字幕</p>
-
-                <div class="laptop-caption" id="laptopCaption" data-lines='[
-                  {"en":"When the boundary condition is zero, the transient response decays over time.","zh":"当边界条件为零时，瞬态响应会随时间衰减。"},
-                  {"en":"Each eigenvalue corresponds to a natural mode of the linear system.","zh":"每一个特征值都对应线性系统的一个固有模态。"},
-                  {"en":"So the general solution is a sum of these exponential modes.","zh":"所以通解就是这些指数模态的叠加。"}
-                ]'>
-                  <div class="lap-layer is-live" data-layer="a">
-                    <p class="lap-en">When the boundary condition is zero, the transient response decays over time.</p>
-                    <p class="lap-zh">当边界条件为零时，瞬态响应会随时间衰减。</p>
-                  </div>
-                  <div class="lap-layer" data-layer="b" aria-hidden="true">
-                    <p class="lap-en"></p>
-                    <p class="lap-zh"></p>
-                  </div>
-                </div>
-
-                <div class="laptop-foot">
-                  <span class="live-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-                  <span data-i18n="privacy.screenFoot">正在接收声音 · 本机识别</span>
-                </div>
-              </div>
-            </div>
-            <div class="laptop-base" aria-hidden="true"><span></span></div>
-          </div>
+          <article class="privacy-card" data-stagger-item>
+            <svg class="privacy-icon" viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="6" y="7" width="20" height="18" rx="4" />
+              <path d="M6 18.5h20" />
+              <circle cx="10.5" cy="21.5" r="0.9" fill="currentColor" stroke="none" />
+              <path d="M19 12.5h3.5" />
+            </svg>
+            <h3 data-i18n="privacy.c3.title">只存在你的硬盘</h3>
+            <p data-i18n="privacy.c3.body">录音与笔记只留在你自己的电脑里，不建云端副本，删除即彻底清空。</p>
+          </article>
         </div>
       </div>
     </section>
@@ -471,7 +462,7 @@
       .hero-sticky { position: static; height: auto; }
       .hero-window-stage { margin-top: 32px; }
       .hero-intro, .app-window, [data-stagger-item] { opacity: 1 !important; transform: none !important; }
-      .live-layer, .lap-layer, .live-layer .live-zh { opacity: 1 !important; }
+      .live-layer, .live-layer .live-zh { opacity: 1 !important; }
       .fx-simple, .stem-spoken { display: none !important; }
       .fx-fraction, .stem-terms, .stem-terms li { opacity: 1 !important; transform: none !important; }
       .frac-line { stroke-dashoffset: 0 !important; }
@@ -486,6 +477,6 @@
     </style>
   </noscript>
 
-  <script src="app.js?v=20261219-13" defer></script>
+  <script src="app.js?v=20261219-14" defer></script>
 </body>
 </html>
