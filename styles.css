@@ -411,7 +411,6 @@ html[lang="en"] .lang-en {
 
 .section--grey {
   background: var(--white);
-  border-top: 1px solid var(--line-soft);
 }
 
 .section-head {
@@ -437,24 +436,28 @@ html[lang="en"] .lang-en {
   color: var(--muted);
 }
 
-/* Hero */
+/* Optical centering for a trailing full-width Chinese period: the glyph stays
+   in place while the negative inline margin removes its trailing blank from
+   the centering measurement, so the visible ink sits on the true centre. */
+html[lang="zh-CN"] .opt-tail {
+  display: inline-block;
+  margin-right: -0.72em;
+}
+
+/* Hero: one natural screen, static flow on every device. The window zooms in
+   once on page open (pure rAF: translate3d + scale + opacity in app.js). */
 .hero {
   background: var(--white);
 }
 
-/* Compact track: once the 100svh sticky stage has travelled its ~80svh the
-   next section arrives right away (no long stretch of empty white). */
 .hero-scroll {
   position: relative;
-  height: 180svh;
+  height: auto;
 }
 
-/* overflow stays visible so the card's rounded corners and soft shadow are
-   never hard-clipped; horizontal bleed is kept local to the stage pseudo. */
 .hero-sticky {
-  position: sticky;
-  top: var(--nav-h);
-  height: calc(100svh - var(--nav-h));
+  position: static;
+  min-height: calc(100svh - var(--nav-h));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -535,15 +538,21 @@ html[lang="en"] .lang-en {
   backface-visibility: hidden;
 }
 
-/* will-change is only attached while the scroll scene is actually moving. */
+/* will-change is attached only while the one-shot rAF approach is running. */
 .app-window.is-animating {
-  will-change: transform;
+  will-change: transform, opacity;
 }
 
-/* Pure 2D compositor transform: no perspective()/rotateX(), so Safari never
-   re-rasterizes the rounded, overflow-hidden window every scroll frame. */
+/* Initial offset pose; app.js interpolates translate3d + scale + opacity with
+   requestAnimationFrame (no CSS transition) and lands on .is-entered. */
 .js .app-window {
-  transform: translate3d(0, 20px, 0) scale(0.85);
+  opacity: 0;
+  transform: translate3d(0, 28px, 0) scale(0.92);
+}
+
+.js .app-window.is-entered {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 .hero-shot {
@@ -2613,10 +2622,6 @@ html.is-lang-fading body {
     margin-top: 12px;
   }
 
-  .hero-scroll {
-    height: 180svh;
-  }
-
   .app-window {
     width: calc(100% - 32px);
     aspect-ratio: auto;
@@ -3073,7 +3078,7 @@ html.capture-mode .hero-sticky {
 }
 
 html.capture-mode .hero-window-stage {
-  margin-top: 36px;
+  margin-top: 0;
 }
 
 html.capture-mode .app-window {
@@ -3193,85 +3198,6 @@ html.capture-mode [data-stagger-item] {
   .hero-window-stage::before {
     display: block;
   }
-
-  /* Phones without CSS scroll-driven animations: the hero stays a normal
-     flow block and the window plays one one-shot entrance in the same pose
-     as desktop (tilted 7deg / 0.85 / +20px -> flat), 0.8s ease-out. */
-  .hero-scroll {
-    height: auto;
-  }
-
-  .hero-sticky {
-    position: static;
-    height: auto;
-    padding: 64px 0 96px;
-  }
-
-  .hero-window-stage {
-    margin-top: 36px;
-  }
-
-  .js .app-window {
-    opacity: 0;
-    transform: translate3d(0, 20px, 0) scale(0.85);
-  }
-
-  .js .app-window.is-entered {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
-    will-change: transform, opacity;
-  }
-
-  .js .app-window.is-entered.is-entrance-done {
-    will-change: auto;
-  }
-}
-
-/* Phones with CSS scroll-driven animations (iOS Safari 26+ / Chrome 115+):
-   the hero is a short sticky scene again and the tilt/rise runs on the
-   compositor through animation-timeline. JS writes nothing to #heroWindow
-   while scrolling. The keyframes and easing mirror the desktop JS curve
-   (p 0 -> 0.62 of the sticky scroll distance, ease-out cubic). */
-@supports (animation-timeline: view()) {
-  @media (max-width: 820px), (hover: none) and (pointer: coarse) {
-    .hero-scroll {
-      height: 160svh;
-    }
-
-    .hero-sticky {
-      position: sticky;
-      top: var(--nav-h);
-      height: calc(100svh - var(--nav-h));
-      padding: 12px 0 24px;
-    }
-
-    .hero-window-stage {
-      margin-top: 0;
-    }
-
-    .js .app-window {
-      opacity: 1;
-      transform: translate3d(0, 20px, 0) scale(0.85);
-      animation-name: hero-rise-mobile;
-      animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
-      animation-fill-mode: both;
-      animation-timeline: scroll(root block);
-      animation-range: 0 calc((60svh + var(--nav-h)) * 0.62);
-      will-change: transform;
-      backface-visibility: hidden;
-    }
-  }
-}
-
-@keyframes hero-rise-mobile {
-  from {
-    transform: translate3d(0, 20px, 0) scale(0.85);
-  }
-
-  to {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
 }
 
 /* Reduced motion: show final state, no scroll scenes */
@@ -3294,8 +3220,9 @@ html.capture-mode [data-stagger-item] {
 
   .hero-sticky {
     position: static;
+    min-height: calc(100svh - var(--nav-h));
     height: auto;
-    padding: 64px 0 96px;
+    padding: 20px 0 36px;
   }
 
   .js .app-window {
@@ -3308,7 +3235,7 @@ html.capture-mode [data-stagger-item] {
   }
 
   .hero-window-stage {
-    margin-top: 36px;
+    margin-top: 0;
   }
 
   .app-caption .w,

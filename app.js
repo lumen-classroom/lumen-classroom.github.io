@@ -3,10 +3,6 @@
 
   var reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   var reduceMotion = reduceQuery.matches;
-  var mobileHeroQuery = window.matchMedia('(max-width: 820px), (hover: none) and (pointer: coarse)');
-  var isMobileHero = mobileHeroQuery.matches;
-  /* Same gate as the CSS @supports (animation-timeline: view()) block. */
-  var scrollDrivenHero = !!(window.CSS && window.CSS.supports && window.CSS.supports('animation-timeline', 'view()'));
   var params = new URLSearchParams(window.location.search);
   var isCapture = params.get('capture') === '1';
   if (isCapture) document.documentElement.classList.add('capture-mode');
@@ -456,6 +452,22 @@
   var mobileMenu = document.getElementById('mobileMenu');
   var siteHeader = document.getElementById('siteHeader');
 
+  /* Trailing full-width Chinese period in centered headings: wrap it in a
+     negative-margin span so optical centering works on wrapped lines too. */
+  function applyOpticalPunctuation() {
+    var nodes = $$('.section-title, .section-sub, .manifesto-headline, .closing-title, .notfound-title, .notfound-sub, .download-sub, .hero-tagline [data-i18n]');
+    for (var i = 0; i < nodes.length; i += 1) {
+      var el = nodes[i];
+      var text = el.textContent || '';
+      if (currentLang !== 'zh' || text.charAt(text.length - 1) !== '。') continue;
+      el.textContent = text.slice(0, -1);
+      var tail = document.createElement('span');
+      tail.className = 'opt-tail';
+      tail.textContent = '。';
+      el.appendChild(tail);
+    }
+  }
+
   function preferredLang() {
     var requested = params.get('lang');
     if (requested === 'en' || requested === 'zh' || requested === 'fr') return requested;
@@ -500,6 +512,8 @@
       if (el.hasAttribute('data-reveal-text')) splitRevealText(el, d[key]);
       else el.textContent = d[key];
     });
+
+    applyOpticalPunctuation();
 
     $$('[data-i18n-aria]').forEach(function (el) {
       var key = el.getAttribute('data-i18n-aria');
@@ -849,8 +863,6 @@
   }
 
   /* Hero */
-  var heroScroll = document.getElementById('heroScroll');
-  var heroSticky = $('.hero-sticky');
   var heroWindow = document.getElementById('heroWindow');
   var heroEmpty = document.getElementById('heroEmpty');
   var heroClock = document.getElementById('appClock');
@@ -906,10 +918,13 @@
   var heroTimelineRunning = false;
   var heroTimelineDone = false;
   var heroFrame = 0;
-  var heroMoving = false;
-  var heroTransformLast = '';
-  var heroEntered = false;
-  var heroEntranceTimer = 0;
+  var heroIntroFrame = 0;
+  var heroIntroStart = 0;
+  var heroIntroRunning = false;
+  var heroIntroDone = false;
+  var HERO_INTRO_MS = 950;
+  var HERO_INTRO_Y = 28;
+  var HERO_INTRO_SCALE = 0.92;
   var lastWaveAt = -1e9;
   var waveOut = [];
   var layoutDirty = true;
@@ -1280,60 +1295,59 @@
       });
   }
 
-  function enterHeroWindow() {
-    if (!heroWindow || !isMobileHero) return;
-    /* With CSS scroll-driven animations the compositor owns the window pose;
-       there is no one-shot entrance. */
-    if (scrollDrivenHero) return;
-    if (reduceMotion || isCapture) {
-      heroEntered = true;
-      heroWindow.classList.add('is-entered', 'is-entrance-done');
-      return;
+  /* Hero one-shot approach (pure rAF, no CSS transition): ~950ms easeOutCubic
+     from translate3d(0, 28px, 0) scale(0.92) opacity 0 to the identity pose.
+     On landing, clear inline styles + will-change and start the in-window
+     caption / waveform demo. */
+  function settleHeroWindow() {
+    if (heroIntroFrame) {
+      window.cancelAnimationFrame(heroIntroFrame);
+      heroIntroFrame = 0;
     }
-    if (!heroEntered) {
-      heroEntered = true;
-      heroWindow.classList.add('is-entered');
-      if (heroEntranceTimer) window.clearTimeout(heroEntranceTimer);
-      heroEntranceTimer = window.setTimeout(function () {
-        heroEntranceTimer = 0;
-        heroWindow.classList.add('is-entrance-done');
-      }, 820);
-    }
+    heroIntroRunning = false;
+    heroIntroDone = true;
+    if (!heroWindow) return;
+    heroWindow.style.removeProperty('transform');
+    heroWindow.style.removeProperty('opacity');
+    heroWindow.classList.add('is-entered');
+    heroWindow.classList.remove('is-animating');
+  }
+
+  function finishHeroIntro() {
+    settleHeroWindow();
     startHeroTimeline();
   }
 
-  /* Phones never write the scroll-following transform from JS; desktop keeps it. */
-  function applyHeroMode() {
-    isMobileHero = mobileHeroQuery.matches;
+  function heroIntroTick(now) {
+    heroIntroFrame = 0;
     if (!heroWindow) return;
-    if (isMobileHero) {
-      heroMoving = false;
-      heroWindow.classList.remove('is-animating');
-      if (heroWindow.style.transform) heroWindow.style.transform = '';
-      heroTransformLast = '';
-      if (scrollDrivenHero) {
-        heroEntered = false;
-        if (heroEntranceTimer) {
-          window.clearTimeout(heroEntranceTimer);
-          heroEntranceTimer = 0;
-        }
-        heroWindow.classList.remove('is-entered', 'is-entrance-done');
-      } else if (heroVisible) {
-        enterHeroWindow();
-      } else if (reduceMotion || isCapture) {
-        heroEntered = true;
-        heroWindow.classList.add('is-entered', 'is-entrance-done');
-      }
-    } else {
-      heroEntered = false;
-      if (heroEntranceTimer) {
-        window.clearTimeout(heroEntranceTimer);
-        heroEntranceTimer = 0;
-      }
-      heroWindow.classList.remove('is-entered', 'is-entrance-done');
+    var elapsed = now - heroIntroStart;
+    if (elapsed >= HERO_INTRO_MS) {
+      finishHeroIntro();
+      return;
     }
-    layoutDirty = true;
-    requestUpdate();
+    var t = elapsed > 0 ? elapsed / HERO_INTRO_MS : 0;
+    var inv = 1 - t;
+    var eased = 1 - inv * inv * inv;
+    var y = HERO_INTRO_Y * (1 - eased);
+    var scale = HERO_INTRO_SCALE + (1 - HERO_INTRO_SCALE) * eased;
+    heroWindow.style.transform = 'translate3d(0, ' + y.toFixed(2) + 'px, 0) scale(' + scale.toFixed(4) + ')';
+    heroWindow.style.opacity = eased.toFixed(3);
+    heroIntroFrame = window.requestAnimationFrame(heroIntroTick);
+  }
+
+  function playHeroIntro() {
+    if (!heroWindow) return;
+    if (reduceMotion || isCapture) {
+      settleHeroWindow();
+      return;
+    }
+    if (heroIntroRunning || heroIntroDone) return;
+    heroIntroRunning = true;
+    heroIntroStart = performance.now();
+    heroWindow.classList.remove('is-entered');
+    heroWindow.classList.add('is-animating');
+    heroIntroFrame = window.requestAnimationFrame(heroIntroTick);
   }
 
   initHeroShot();
@@ -1346,23 +1360,15 @@
       var heroObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           heroVisible = entry.isIntersecting;
-          if (isMobileHero && !scrollDrivenHero && entry.isIntersecting) enterHeroWindow();
+          if (heroVisible && heroIntroDone && !heroPlayed) startHeroTimeline();
           syncHeroActivity();
         });
       }, { threshold: 0 });
       heroObserver.observe(heroWindow);
     } else {
       heroVisible = true;
-      if (isMobileHero && !scrollDrivenHero) enterHeroWindow();
       syncHeroActivity();
     }
-  }
-
-  applyHeroMode();
-  if (mobileHeroQuery.addEventListener) {
-    mobileHeroQuery.addEventListener('change', applyHeroMode);
-  } else if (mobileHeroQuery.addListener) {
-    mobileHeroQuery.addListener(applyHeroMode);
   }
 
   document.addEventListener('visibilitychange', syncHeroActivity);
@@ -1370,16 +1376,12 @@
   function resetHero() {
     heroCapShown = 0;
     renderHeroCapCount(0, true);
-    /* With the mobile scroll-driven scene the window is flex-centered in a
-       sticky stage, so its height must already match the filled captions:
-       keep the row text in place (rows are opacity:0 until they appear). */
-    var keepCaptionSpace = isMobileHero && scrollDrivenHero;
     heroRows.forEach(function (row) {
       var en = $('.app-en', row);
       var zh = $('.app-zh', row);
-      if (en && !keepCaptionSpace) en.textContent = '';
+      if (en) en.textContent = '';
       if (zh) {
-        if (!keepCaptionSpace) zh.textContent = '';
+        zh.textContent = '';
         zh.classList.remove('is-in');
         zh.classList.add('is-pending');
       }
@@ -1406,60 +1408,12 @@
   }
 
   if (reduceMotion || isCapture) {
+    settleHeroWindow();
     fillHero();
     setLowWave();
   } else {
     resetHero();
-  }
-
-  function updateHero(heroRect, viewportH) {
-    if (!heroScroll || !heroSticky || !heroWindow) return;
-    if (reduceMotion || isCapture) return;
-    if (!heroRect || !metrics.heroTotal || metrics.heroTotal <= 0) return;
-
-    /* Phones with CSS scroll-driven animations: the compositor animates the
-       window from the scroll timeline; JS only watches progress to start the
-       caption timeline at p >= 0.5 (same trigger point as desktop) and never
-       writes to #heroWindow. Phones without it have no scroll scene. */
-    if (isMobileHero) {
-      if (!scrollDrivenHero) return;
-      if (heroRect.bottom <= 0 || heroRect.top >= viewportH) return;
-      var mobileP = clamp((metrics.navH - heroRect.top) / metrics.heroTotal, 0, 1);
-      if (mobileP >= 0.5) startHeroTimeline();
-      return;
-    }
-
-    /* Off screen: nothing to compute, and drop the compositor hint. */
-    if (heroRect.bottom <= 0 || heroRect.top >= viewportH) {
-      if (heroMoving) {
-        heroMoving = false;
-        heroWindow.classList.remove('is-animating');
-      }
-      return;
-    }
-
-    var navH = metrics.navH;
-    var total = metrics.heroTotal;
-    var p = clamp((navH - heroRect.top) / total, 0, 1);
-    var eased = 1 - Math.pow(1 - clamp(p / 0.62, 0, 1), 3);
-
-    /* 2D compositor-only pose: translate3d + scale, no perspective/rotateX. */
-    var scale = 0.85 + 0.15 * eased;
-    var lift = 20 * (1 - eased);
-
-    var nextTransform = 'translate3d(0, ' + lift.toFixed(2) + 'px, 0) scale(' + scale.toFixed(4) + ')';
-    if (nextTransform !== heroTransformLast) {
-      heroTransformLast = nextTransform;
-      heroWindow.style.transform = nextTransform;
-    }
-
-    var moving = p > 0 && p < 1;
-    if (moving !== heroMoving) {
-      heroMoving = moving;
-      heroWindow.classList.toggle('is-animating', moving);
-    }
-
-    if (p >= 0.5) startHeroTimeline();
+    playHeroIntro();
   }
 
   /* Live captions panel */
@@ -2049,9 +2003,6 @@
   var ticking = false;
   var metrics = {
     navH: 52,
-    heroTop: 0,
-    heroHeight: 0,
-    heroTotal: 0,
     stemTop: 0,
     stemHeight: 0,
     stemTotal: 0,
@@ -2062,12 +2013,6 @@
 
   function measureMetrics() {
     metrics.navH = siteHeader ? siteHeader.offsetHeight : 52;
-    if (heroScroll && heroSticky) {
-      var heroBox = heroScroll.getBoundingClientRect();
-      metrics.heroTop = heroBox.top + window.scrollY;
-      metrics.heroHeight = heroBox.height;
-      metrics.heroTotal = heroScroll.offsetHeight - heroSticky.offsetHeight;
-    }
     if (stem && stemSticky) {
       var stemBox = stem.getBoundingClientRect();
       var stickyBox = stemSticky.getBoundingClientRect();
@@ -2089,16 +2034,12 @@
     if (layoutDirty) measureMetrics();
     var viewportH = window.innerHeight;
     var scrollY = window.scrollY;
-    var heroRect = heroScroll
-      ? { top: metrics.heroTop - scrollY, bottom: metrics.heroTop + metrics.heroHeight - scrollY }
-      : null;
     var stemRect = stem
       ? { top: metrics.stemTop - scrollY, bottom: metrics.stemTop + metrics.stemHeight - scrollY }
       : null;
 
     /* WRITE phase */
     applyHeader(scrollY > 4);
-    updateHero(heroRect, viewportH);
     updateStem(stemRect, viewportH);
     updateManifesto(scrollY, viewportH);
   }
@@ -2164,25 +2105,12 @@
       pauseHeroTimeline();
       heroTimelineDone = true;
       paintLanguage(currentLang);
+      settleHeroWindow();
       fillHero();
       setLowWave();
       fillLiveFinal();
       fillLaptopFinal();
       setStemFinal();
-      if (isMobileHero && !scrollDrivenHero && heroWindow) {
-        heroEntered = true;
-        if (heroEntranceTimer) {
-          window.clearTimeout(heroEntranceTimer);
-          heroEntranceTimer = 0;
-        }
-        heroWindow.classList.add('is-entered', 'is-entrance-done');
-      }
-      if (heroWindow) {
-        heroWindow.style.transform = '';
-        heroWindow.classList.remove('is-animating');
-      }
-      heroTransformLast = '';
-      heroMoving = false;
       layoutDirty = true;
       updateAll();
     } else {
