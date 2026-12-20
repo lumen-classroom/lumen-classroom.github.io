@@ -505,6 +505,7 @@ html[lang="zh-CN"] .opt-tail {
   justify-content: center;
   align-items: center;
   min-height: 0;
+  perspective: 1400px;
 }
 
 /* Pre-rendered glow for phones: static radial gradient instead of a live
@@ -534,25 +535,29 @@ html[lang="zh-CN"] .opt-tail {
   border: 1px solid var(--line);
   border-radius: var(--r-window);
   box-shadow: var(--shadow-window);
-  transform-origin: 50% 62%;
+  transform-origin: center bottom;
   backface-visibility: hidden;
 }
 
-/* will-change is attached only while the one-shot rAF approach is running. */
+/* will-change is attached only while the one-shot rAF stand-up is running. */
 .app-window.is-animating {
   will-change: transform, opacity;
 }
 
-/* Initial offset pose; app.js interpolates translate3d + scale + opacity with
-   requestAnimationFrame (no CSS transition) and lands on .is-entered. */
+/* Initial pose: a restrained 9deg lean-back around the bottom edge. app.js
+   interpolates rotateX + translate3d + scale + opacity with rAF (transition:
+   none); on landing inline styles are cleared and .is-entered returns the card
+   to a flat static layer. */
 .js .app-window {
   opacity: 0;
-  transform: translate3d(0, 28px, 0) scale(0.92);
+  transform: translate3d(0, 20px, 0) rotateX(9deg) scale(0.96);
+  transition: none;
 }
 
 .js .app-window.is-entered {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: none;
+  transition: none;
 }
 
 .hero-shot {
