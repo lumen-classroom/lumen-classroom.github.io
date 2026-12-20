@@ -485,12 +485,12 @@
   }
 
   function applyOpticalPunctuation() {
-    var nodes = $$('.section-title, .section-sub, .manifesto-headline, .closing-title, .notfound-title, .notfound-sub, .download-sub, .hero-tagline [data-i18n]');
+    var nodes = $$('.section-title, .section-sub, .closing-title, .notfound-title, .notfound-sub, .download-sub, .hero-tagline [data-i18n]');
     for (var i = 0; i < nodes.length; i += 1) {
       var el = nodes[i];
       if (!el) continue;
       var text = el.textContent || '';
-      if (el.querySelector && el.querySelector('.opt-tail')) {
+      if (el.querySelector('.opt-tail')) {
         el.textContent = text;
         text = el.textContent || '';
       }
@@ -502,6 +502,46 @@
       tail.textContent = '。';
       el.appendChild(tail);
     }
+  }
+
+  /* Manifesto headline: in zh split the sentence at the comma into two
+     balanced lines (no orphaned trailing words) and give each line's trailing
+     punctuation its own optical tail; other languages stay as natural text. */
+  function applyManifestoHeadline() {
+    var el = document.querySelector('.manifesto-headline');
+    if (!el) return;
+    var text = el.textContent || '';
+    if (el.querySelector && el.querySelector('.m-line')) el.textContent = text;
+    if (currentLang !== 'zh') return;
+    var cut = text.indexOf('，');
+    if (cut < 0) return;
+    var first = text.slice(0, cut + 1);
+    var second = text.slice(cut + 1);
+    if (!second) return;
+    el.textContent = '';
+    var line1 = document.createElement('span');
+    line1.className = 'm-line';
+    line1.appendChild(document.createTextNode(first.slice(0, -1)));
+    var tail1 = document.createElement('span');
+    tail1.className = 'opt-tail';
+    tail1.textContent = '，';
+    line1.appendChild(tail1);
+    var br = document.createElement('br');
+    br.className = 'manifesto-break';
+    var line2 = document.createElement('span');
+    line2.className = 'm-line';
+    if (second.charAt(second.length - 1) === '。') {
+      line2.appendChild(document.createTextNode(second.slice(0, -1)));
+      var tail2 = document.createElement('span');
+      tail2.className = 'opt-tail';
+      tail2.textContent = '。';
+      line2.appendChild(tail2);
+    } else {
+      line2.textContent = second;
+    }
+    el.appendChild(line1);
+    el.appendChild(br);
+    el.appendChild(line2);
   }
 
   function preferredLang() {
@@ -550,6 +590,7 @@
     });
 
     applyOpticalPunctuation();
+    applyManifestoHeadline();
 
     $$('[data-i18n-aria]').forEach(function (el) {
       var key = el.getAttribute('data-i18n-aria');
@@ -1855,6 +1896,10 @@
     for (var i = 0; i < parts.length; i += 1) {
       var chunk = document.createElement('span');
       chunk.className = 'reveal-chunk';
+      if (currentLang === 'zh') {
+        var lastChar = parts[i].charAt(parts[i].length - 1);
+        if (lastChar === '。' || lastChar === '；') chunk.className += ' is-tail-punct';
+      }
       chunk.style.setProperty('--chunk', String(i));
       chunk.textContent = parts[i];
       frag.appendChild(chunk);
@@ -1997,6 +2042,7 @@
   window.addEventListener('scroll', requestUpdate, { passive: true });
   window.addEventListener('resize', function () {
     applyOpticalPunctuation();
+    applyManifestoHeadline();
     layoutDirty = true;
     layoutFormula();
     requestUpdate();
@@ -2008,6 +2054,7 @@
 
   function relayout() {
     applyOpticalPunctuation();
+    applyManifestoHeadline();
     layoutDirty = true;
     layoutFormula();
     requestUpdate();

@@ -1788,6 +1788,7 @@ html[lang="zh-CN"] .hero-tagline .star {
 
 .manifesto-eyebrow {
   margin-bottom: 20px;
+  padding-left: 0.04em;
   font-size: var(--fs-micro);
   font-weight: 500;
   letter-spacing: 0.04em;
@@ -1804,6 +1805,25 @@ html[lang="zh-CN"] .hero-tagline .star {
   line-height: 1.08;
   letter-spacing: -0.035em;
   color: var(--ink);
+}
+
+/* Chinese headline lines are split at the comma into two balanced
+   inline-block lines; each line carries its own trailing punctuation so the
+   negative opt-tail margin centres every line optically. */
+.manifesto-headline .m-line {
+  position: relative;
+  left: 0.075em;
+  display: inline-block;
+}
+
+.manifesto-headline .manifesto-break {
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .manifesto-headline {
+    font-size: clamp(24px, 8vw, 36px);
+  }
 }
 
 .manifesto-body {
@@ -1823,6 +1843,13 @@ html[lang="zh-CN"] .hero-tagline .star {
   max-width: 100%;
   margin: 0 auto;
   color: var(--ink);
+}
+
+/* A zh chunk ending in a full-width period/semicolon gets the same optical
+   rightward compensation; position offset keeps the gradient box intact. */
+.manifesto-body .reveal-chunk.is-tail-punct {
+  position: relative;
+  left: 0.225em;
 }
 
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
